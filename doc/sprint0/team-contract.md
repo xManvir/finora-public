@@ -51,7 +51,9 @@
 * If a disagreement arises, we will set aside time to discuss it calmly and find a solution that works for both of us.
 * If we cannot resolve a conflict, we will involve a neutral third party to mediate.
 
-Manvir Dehal                                              River Chen
+Manvir Dehal
 
-Date: Wed, Oct 9th 2024                                   Date: Wed, Oct 9th, 2024
+River Chen
+
+Date: Wed, Oct 9th 2024
 
