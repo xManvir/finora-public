@@ -1,16 +1,22 @@
 spring:
   application:
     name: finora
+
   datasource:
-   url: jdbc:${POSTGRES_URL:postgresql://localhost:5432}
+#   Must start with jdbc: and end with / after hostname/port.
+   url: jdbc:${POSTGRES_URL:postgresql://localhost:5432/}
    username: ${POSTGRES_USERNAME}
    password: ${POSTGRES_PASSWORD}
+
   jpa:
    hibernate:
-     ddl-auto: update
+#     Info on this setting: https://hatchjs.com/spring-jpa-hibernate-ddl-auto/
+     ddl-auto: create-drop  # Set for testing, probably want update in production environment
   autoconfigure:
     exclude:
+#      Spring forces you through a login page before you can access this website if you don't have this
       - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+
 
 # logging:
 #   level:
