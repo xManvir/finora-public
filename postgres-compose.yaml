@@ -1,0 +1,8 @@
+### Postgres docker compose for testing
+services:
+  postgres_testing:
+    image: postgres:latest
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - 127.0.0.1:5432:5432
