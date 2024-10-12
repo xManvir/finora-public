@@ -1,22 +1,30 @@
 # Finora
 
-Finora - a personal finance app.
+Finora - a personal finance web app.
 
 ## Motivation
 
-Finora aims to be a finance app targeted towards those who have little financial knowledge. It helps its users track their income and expenses, and helps them create a budget. It prioritizes ease of use.
+Finora aims to be a finance app targeted towards those who have little financial knowledge. It helps its users track their income and expenses, and helps them create a budget. It prioritizes ease of use. See our [summary](./doc/sprint0/summary.md) for more information.
 
-## Installation
+## Building
 
-In order to work, Finora requires a connection to a [PostgreSQL](https://www.postgresql.org/https:/) server. See [configuration](#configuration). Docker Compose is the recommended way to install Finora and PostgreSQL.
+This section is for if you are interested in self-hosting or helping develop Finora. Ordinary users are expected to interact with Finora through a web browser.
+
+Finora consists of a frontend and a backend. In addition, Finora **requires** a connection to a [PostgreSQL](https://www.postgresql.org/https:/) server. See [configuration](#configuration). Docker Compose is the recommended way to install Finora and PostgreSQL.
 
 ### Docker Compose
 
-Requirements: Have [docker engine](https://docs.docker.com/engine/install/https:/) and the [compose plugin](https://docs.docker.com/compose/install/https:/) installed.
+[Docker Requirements](#docker-requirements)
 
 A [sample compose file](./compose.yaml) has been provided for testing, which includes the frontend, backend, and PostgreSQL. You can launch it by running `docker compose up` in the project directory.
 
 If used for a purpose other than testing, we recommend you create a compose file that fits your deployment.
+
+### Dockerfile
+
+[Docker Requirements](#docker-requirements)
+
+A [Dockerfile](./Dockerfile) has been provided to build and launch Finora. It builds and combines the frontend and backend. PostgreSQL is not included.
 
 ### Frontend
 
@@ -24,7 +32,13 @@ The frontend must be compiled before the backend, as the backend relies on it.
 
 The compiled website will be in `frontend/build`. In order to be included into the backend, the compiled website must be in `src/main/resources/static` ([or other default directories](https://docs.spring.io/spring-boot/docs/1.4.3.RELEASE/reference/html/boot-features-developing-web-applications.html#boot-features-spring-mvc-static-contenthttps:/)). `src/main/resources/static` is currently a symlink to `frontend/build` which should work for most cases.
 
-#### Building With NPM
+#### Building with Docker
+
+[Docker Requirements](#docker-requirements)
+
+The frontend can be build with docker and used together with a [native backend build](#standalone-native-compile). In the `frontend/` directory, run `docker build -f Dockerfile.frontend_builder --output=.`. The compiled website will be in `frontend/build/`. 
+
+#### Building with NPM
 
 Requirements: NodeJS (and npm, it's package manager). Must be run in the `frontend/` directory.
 
@@ -32,14 +46,9 @@ Requirements: NodeJS (and npm, it's package manager). Must be run in the `fronte
 npm run build
 ```
 
-
 ### Backend
 
-#### Dockerfile
-
-A [Dockerfile](./Dockerfile) has been provided to build and launch Finora.
-
-#### Standalone Compile
+#### Standalone Native Compile
 
 Finora can be build in an IDE or directly through gradle.
 
@@ -72,13 +81,16 @@ Finora relies on environmental variables for configuration. Finora will not func
 
 ### PostgreSQL in Docker
 
-For convenience, [a docker compose file for a standalone PostgreSQL server has been provided](./postgres-compose.yaml). This can be used as an easy way to test Finora when locally compiled.
+[Docker Requirements](#docker-requirements)
 
-Requirements: Docker compose ([listed above](#docker-compose))
 
-```
-docker compose -f postgres-compose.yaml up
-```
+For convenience, [a docker compose file for a standalone PostgreSQL server has been provided](./postgres-compose.yaml). This can be used as an easy way to test Finora when locally compiled. It can be run with `docker compose -f postgres-compose.yaml up`.
+
+
+### Docker Requirements
+
+Requirements for docker: [Docker engine](https://docs.docker.com/engine/install/https:/) must be installed. If using compose, the [compose plugin](https://docs.docker.com/compose/install/https:/) must be installed as well.
+
 
 ## Contribution
 
