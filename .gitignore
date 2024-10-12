@@ -41,3 +41,5 @@ out/
 
 # Compiled frontend
 /src/main/resources/static/
+doc/.DS_Store
+.DS_Store
