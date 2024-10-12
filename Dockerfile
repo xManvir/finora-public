@@ -1,15 +1,21 @@
-FROM eclipse-temurin:17
+FROM node:latest AS build_frontend
 
-WORKDIR /build
+WORKDIR /source_code
+COPY frontend/ .
+RUN npm run build
 
+
+FROM eclipse-temurin:17-jdk AS build_backend
+
+WORKDIR /source_code
 COPY . .
+RUN rm -r src/main/resources/static
+COPY --from=build_frontend /source_code/build/ ./src/main/resources/static/
 RUN ./gradlew bootJar
-RUN mkdir /opt/app
-WORKDIR ./build/libs
-RUN FILENAME="$(find -type f | head -n 1)" ; cp $FILENAME /opt/app/finora-server.jar
 
-WORKDIR /opt/app
-RUN rm -r /build
-RUN chmod 755 /opt/app/finora-server.jar
 
-CMD java -jar /opt/app/finora-server.jar
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+COPY --from=build_backend /source_code/build/libs/*.jar ./finora.jar
+CMD java -jar ./finora.jar
