@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException
 
 @RestController
 @RequestMapping("/api")
+@CrossOrigin(origins = ["http://localhost:3000"])
 class KeyValueController(val repo: KeyValueRepository) {
 
     @GetMapping("/{key}")
@@ -21,5 +22,4 @@ class KeyValueController(val repo: KeyValueRepository) {
     fun putValue(@PathVariable key: String, @RequestBody request: KeyValueSetRequest) {
         repo.save(KeyValue(key, request.value));
     }
-
 }
