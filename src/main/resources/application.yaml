@@ -5,6 +5,12 @@ spring:
    url: jdbc:${POSTGRES_URL:postgresql://localhost:5432}
    username: ${POSTGRES_USERNAME}
    password: ${POSTGRES_PASSWORD}
+  jpa:
+   hibernate:
+     ddl-auto: update
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
 
 # logging:
 #   level:
