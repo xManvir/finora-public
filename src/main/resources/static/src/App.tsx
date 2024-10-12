@@ -12,25 +12,17 @@ function App() {
       alert('Please enter a key');
       return;
     }
-
-    try {
-        const response = await fetch(`http://localhost:8080/api/keyvalue/${key}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ value: value }),
-          });
-        if (response.ok) {
-          const data = await response.json();
-          setResult(data.value);
-        } else {
-          setResult('Error: Key not found' + response.json());
-        }
-      } catch (error) {
-        console.error('Error fetching value:', error);
-        setResult('Error fetching value');
-      }
+    const response = await fetch(`http://localhost:8080/api/${key}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+    if(response.ok){
+        const data = await response.json();
+        console.log(data.value)
+        setResult(data.value);
+    }
   };
 
   const handleSetClick = async () => {
@@ -38,7 +30,6 @@ function App() {
       alert('Please enter both key and value');
       return;
     }
-    try {
       const response = await fetch(`http://localhost:8080/api/${key}`, {
         method: 'PUT',
         headers: {
@@ -46,16 +37,8 @@ function App() {
         },
         body: JSON.stringify({ value: value }),
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setResult(`Key-Value pair saved: ${data.key} - ${data.value}`);
-      } else {
-        setResult(`Error saving value: ${response.status}`);
-      }
-    } catch (error) {
-      console.error('Error saving value:', error);
-      setResult('Error saving value');
+    if(response.ok){
+        setResult("yes")
     }
   };
 
