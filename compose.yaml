@@ -1,0 +1,20 @@
+services:
+  finora:
+    build: 
+      context: .
+      dockerfile: ./Dockerfile
+    environment:
+      POSTGRES_URL: "postgresql://postgres:5432/"
+      POSTGRES_USERNAME: finora
+      POSTGRES_PASSWORD: testpassword
+    ports:
+      - 127.0.0.1:8080:8080
+  postgres:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: finora
+      POSTGRES_PASSWORD: testpassword
+    expose:
+      - 5432
+    # ports:
+      # - 127.0.0.1:8080:8080

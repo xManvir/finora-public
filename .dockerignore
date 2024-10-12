@@ -1,0 +1,6 @@
+build/
+.github/
+.idea/
+.vscode/
+doc/
+Dockerfile
