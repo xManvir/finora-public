@@ -1,6 +1,7 @@
 package com.github.eecs3311f24.project_finora.finora.keyvalue
 
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.server.ResponseStatusException
 
@@ -10,12 +11,12 @@ import org.springframework.web.server.ResponseStatusException
 class KeyValueController(val repo: KeyValueRepository) {
 
     @GetMapping("/{key}")
-    fun getValue(@PathVariable key: String): String {
+    fun getValue(@PathVariable key: String): ResponseEntity<Map<String, String>> {
         val keyVal = repo.findById(key);
-        return keyVal.orElseThrow {
-            ->
+        val value = keyVal.orElseThrow {
             ResponseStatusException(HttpStatus.NOT_FOUND, "Key not found.")
-        }.value;
+        }.value
+        return ResponseEntity.ok(mapOf("value" to value))
     }
 
     @PutMapping("/{key}")
