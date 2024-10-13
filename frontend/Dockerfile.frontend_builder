@@ -1,0 +1,14 @@
+# Compiled website at /build
+#
+# Use as `docker build -f Dockerfile.frontend_builder --output=.`
+# to export build directory
+
+FROM node:latest AS build_frontend
+RUN mkdir /source_code || return 0
+COPY . /source_code/
+WORKDIR /source_code
+RUN npm run build
+
+FROM scratch
+COPY --from=build_frontend /source_code/build /build
+ENTRYPOINT [ "/build" ]

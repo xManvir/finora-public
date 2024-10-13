@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: finora
+
+  datasource:
+#   Must start with jdbc: and end with / after hostname/port.
+   url: jdbc:${POSTGRES_URL:postgresql://localhost:5432/}
+   username: ${POSTGRES_USERNAME:postgres}
+   password: ${POSTGRES_PASSWORD:}
+
+  jpa:
+   hibernate:
+#     Info on this setting: https://hatchjs.com/spring-jpa-hibernate-ddl-auto/
+#      Set to update if using a persistent database, create if ephemeral.
+#     May need to change to create for first run after database deletion
+     ddl-auto: update
+  autoconfigure:
+    exclude:
+#      Spring forces you through a login page before you can access this website if you don't have this
+      - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
+
+
+# logging:
+#   level:
+#     org:
+#       springframework: DEBUG
