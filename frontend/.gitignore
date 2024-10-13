@@ -9,7 +9,9 @@
 /coverage
 
 # production
-/build
+# /build
+# Include the build directory but not contents since src/main/resources/static points to it
+/build/*
 
 # misc
 .DS_Store
