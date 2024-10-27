@@ -9,7 +9,6 @@ import org.springframework.web.server.ResponseStatusException
 @RequestMapping("/api")
 @CrossOrigin(origins = ["http://localhost:3000"])
 class KeyValueController(val repo: KeyValueRepository) {
-
     @GetMapping("/{key}")
     fun getValue(@PathVariable key: String): ResponseEntity<Map<String, String>> {
         val keyVal = repo.findById(key);
@@ -20,7 +19,13 @@ class KeyValueController(val repo: KeyValueRepository) {
     }
 
     @PutMapping("/{key}")
-    fun putValue(@PathVariable key: String, @RequestBody request: KeyValueSetRequest) {
+    fun putValue(@PathVariable key: String, @RequestBody request: KeyValueSetRequest): ResponseEntity<String> {
+        if(request.userId.isEmpty()){
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "UserID is required") //TESTING PURPOSES
+        }
+        println("Received request from userId: ${request.userId}")
+
         repo.save(KeyValue(key, request.value));
+        return ResponseEntity.ok("Response recorded")
     }
 }
