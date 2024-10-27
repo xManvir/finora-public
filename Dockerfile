@@ -1,4 +1,4 @@
-FROM node:latest AS build_frontend
+FROM node:20 AS build_frontend
 
 WORKDIR /source_code
 COPY frontend/ .
@@ -9,8 +9,8 @@ FROM eclipse-temurin:17-jdk AS build_backend
 
 WORKDIR /source_code
 COPY . .
-RUN rm -r src/main/resources/static
-COPY --from=build_frontend /source_code/build/ ./src/main/resources/static/
+RUN rm -r src/main/resources/public
+COPY --from=build_frontend /source_code/public/ ./src/main/resources/public/
 RUN ./gradlew bootJar
 
 

@@ -1,14 +1,4 @@
 services:
-  finora:
-    build: 
-      context: .
-      dockerfile: ./Dockerfile
-    environment:
-      POSTGRES_URL: "postgresql://postgres:5432/"
-      POSTGRES_USERNAME: finora
-      POSTGRES_PASSWORD: testpassword
-    ports:
-      - 127.0.0.1:8080:8080
   postgres:
     image: postgres:latest
     environment:
@@ -16,5 +6,25 @@ services:
       POSTGRES_PASSWORD: testpassword
     expose:
       - 5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     # ports:
       # - 127.0.0.1:8080:8080
+  finora:
+    build: 
+      context: .
+      dockerfile: ./Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_URL: "postgresql://postgres:5432/"
+      POSTGRES_USERNAME: finora
+      POSTGRES_PASSWORD: testpassword
+    ports:
+      - 127.0.0.1:8080:8080
+
