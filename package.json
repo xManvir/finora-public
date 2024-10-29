@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "gatsby": "^5.13.7",
-    "gatsby-plugin-mdx": "^5.13.1"
-  }
-}
