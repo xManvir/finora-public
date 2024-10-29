@@ -2,91 +2,113 @@ import * as React from "react"
 import type { HeadFC, PageProps } from "gatsby"
 
 const IndexPage: React.FC<PageProps> = () => {
-
-  const [key, setKey] = React.useState('');
-  const [value, setValue] = React.useState('');
+  const [userId, setUserId] = React.useState<string>("");
+  const [amount, setAmount] = React.useState<number>("");
+  const [category, setCategory] = React.useState<string>("");
+  const [date, setDate] = React.useState<string>("");
+  const [description, setDescription] = React.useState<string>("");
   const [result, setResult] = React.useState<string | null>(null);
+  const [expenses, setExpenses] = React.useState<any[]>([]); //Store
 
-  const handleGetClick = async () => {
-    if (!key) {
-      alert('Please enter a key');
-      return;
-    }
-    const response = await fetch(`http://localhost:8080/api/${key}`, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-    if (response.ok) {
-      const data = await response.json();
-      console.log(data.value)
-      setResult(data.value);
-    }
+  React.useEffect(() => {
+      if (userId) {
+        const fetchExpenses = async () => {
+          try {
+            const response = await fetch(`http://localhost:8080/api/expenses/${userId}`);
+            const data = await response.json();
+            setExpenses(data);
+          } catch (error) {
+            console.error("Error fetching expenses:", error);
+          }
+        };
+
+        fetchExpenses();
+      }
+    }, [userId]);
+
+  const handleAddExpense = async () => {
+      if (!userId || amount <= 0 || !category || !date) {
+        alert("Please enter valid expense data.");
+        return;
+      }
+
+      const response = await fetch("http://localhost:8080/api/expenses", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ userId, amount, category, date, description }),
+      });
+
+      if (response.ok) {
+        setResult("Expense saved successfully");
+        const fetchExpenses = async () => {
+          try {
+            const response = await fetch(`http://localhost:8080/api/expenses/${userId}`);
+            const data = await response.json();
+            setExpenses(data);
+          } catch (error) {
+            console.error("Error fetching expenses:", error);
+          }
+        };
+        fetchExpenses(); //Update expenses on screen after click
+
+        setUserId(""); setAmount(""); setCategory(""); setDate(""); setDescription(""); //set inputs to blank
+      } else {
+        setResult("Failed to save expense");
+      }
   };
-
-  const handleSetClick = async () => {
-    if (!key || !value) {
-      alert('Please enter both key and value');
-      return;
-    }
-    const response = await fetch(`http://localhost:8080/api/${key}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ value: value }),
-    });
-    if (response.ok) {
-      setResult("yes")
-    }
-  };
-
-
-
-
   return (
-    <main>
-      <div className="gjs-row" id="iben"></div>
-      <div className="gjs-row" id="i24u">
-        <div className="gjs-cell" id="imx1">
-          <div id="ilgl">Key:</div>
+      <div>
+        <h1>Expense Tracker</h1>
+        <div>
           <input
             type="text"
-            id="i0mj"
-            placeholder="key"
-            value={key}
-            onChange={(e) => setKey(e.target.value)}
+            placeholder="User ID"
+            value={userId}
+            onChange={(e) => setUserId(e.target.value)}
           />
-          <button type="button" id="ilk7o" onClick={handleGetClick}>
-            Get
-          </button>
-        </div>
-        <div className="gjs-cell" id="igxm">
-          <div id="i9liu">Value:</div>
           <input
             type="text"
-            placeholder="value"
-            id="isyb7"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
+            inputMode="decimal"
+            placeholder="Amount"
+            pattern="^\d+(\.\d{1,2})?$" //will store only numbers (e.g., 2d is saved as 2)
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
           />
-          <button type="button" id="ifdgp" onClick={handleSetClick}>
-            Set
-          </button>
+          <input
+            type="text"
+            placeholder="Category"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
+          <input
+            type="date"
+            placeholder="Date"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+          <input
+            type="text"
+            placeholder="Description (optional)"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <button onClick={handleAddExpense}>Add Expense</button>
         </div>
+
+        <div>Result: {result}</div>
+        <h2>All Expenses for User: {userId}</h2>
+        <ul>
+          {expenses.map((expense) => (
+            <li key={expense.expenseId}>
+              {expense.date}: {expense.category} - ${expense.amount} (Description: {expense.description || "N/A"})
+            </li>
+          ))}
+        </ul>
       </div>
-      <div id="iru0s">
-        Result:
-        <br />
-        {result && <div>{result}</div>}
-      </div>
-      <div id="i0xhk">
-        <br />
-      </div>
-    </main>
-  )
-}
+    );  //Print out the database
+};
 
 
 export default IndexPage
