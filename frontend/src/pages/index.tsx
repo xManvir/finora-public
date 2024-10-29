@@ -8,31 +8,31 @@ const IndexPage: React.FC<PageProps> = () => {
   const [date, setDate] = React.useState<string>("");
   const [description, setDescription] = React.useState<string>("");
   const [result, setResult] = React.useState<string | null>(null);
-  const [expenses, setExpenses] = React.useState<any[]>([]); //Store
+  const [transactions, setTransactions] = React.useState<any[]>([]);
 
   React.useEffect(() => {
       if (userId) {
-        const fetchExpenses = async () => {
+        const fetchTransactions = async () => {
           try {
-            const response = await fetch(`http://localhost:8080/api/expenses/${userId}`);
+            const response = await fetch(`http://localhost:8080/api/transactions/${userId}`);
             const data = await response.json();
-            setExpenses(data);
+            setTransactions(data);
           } catch (error) {
-            console.error("Error fetching expenses:", error);
+            console.error("Error fetching transactions:", error);
           }
         };
 
-        fetchExpenses();
+        fetchTransactions();
       }
     }, [userId]);
 
-  const handleAddExpense = async () => {
+  const handleAddTransaction = async () => {
       if (!userId || amount <= 0 || !category || !date) {
-        alert("Please enter valid expense data.");
+        alert("Please enter valid transaction data.");
         return;
       }
 
-      const response = await fetch("http://localhost:8080/api/expenses", {
+      const response = await fetch("http://localhost:8080/api/transactions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -41,26 +41,26 @@ const IndexPage: React.FC<PageProps> = () => {
       });
 
       if (response.ok) {
-        setResult("Expense saved successfully");
-        const fetchExpenses = async () => {
+        setResult("Transaction saved successfully");
+        const fetchTransactions = async () => {
           try {
-            const response = await fetch(`http://localhost:8080/api/expenses/${userId}`);
+            const response = await fetch(`http://localhost:8080/api/transactions/${userId}`);
             const data = await response.json();
-            setExpenses(data);
+            setTransactions(data);
           } catch (error) {
-            console.error("Error fetching expenses:", error);
+            console.error("Error fetching transactions:", error);
           }
         };
-        fetchExpenses(); //Update expenses on screen after click
+        fetchTransactions(); //Update transactions on screen after click
 
         setUserId(""); setAmount(""); setCategory(""); setDate(""); setDescription(""); //set inputs to blank
       } else {
-        setResult("Failed to save expense");
+        setResult("Failed to save transaction");
       }
   };
   return (
       <div>
-        <h1>Expense Tracker</h1>
+        <h1>Transaction Tracker</h1>
         <div>
           <input
             type="text"
@@ -94,15 +94,15 @@ const IndexPage: React.FC<PageProps> = () => {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
-          <button onClick={handleAddExpense}>Add Expense</button>
+          <button onClick={handleAddTransaction}>Add Transaction</button>
         </div>
 
         <div>Result: {result}</div>
-        <h2>All Expenses for User: {userId}</h2>
+        <h2>All Transactions for User: {userId}</h2>
         <ul>
-          {expenses.map((expense) => (
-            <li key={expense.expenseId}>
-              {expense.date}: {expense.category} - ${expense.amount} (Description: {expense.description || "N/A"})
+          {transactions.map((transaction) => (
+            <li key={transaction.transactionId}>
+              {transaction.date}: {transaction.category} - ${transaction.amount} (Description: {transaction.description || "N/A"})
             </li>
           ))}
         </ul>
