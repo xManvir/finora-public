@@ -1,8 +1,8 @@
-#! /bin/sh
+#!/bin/sh
 
 set -e
+cd frontend/
 
-# Check if Node.js is installed and at the correct version (>=20.x.x)
 if ! command -v node >/dev/null 2>&1; then
     echo "Node.js is not installed. Please install Node.js 20."
     exit 1
@@ -16,23 +16,41 @@ else
     echo "Node.js version is $NODE_VERSION"
 fi
 
-# Check if Gatsby is installed
-if ! npm list -g gatsby >/dev/null 2>&1; then
-    echo "Gatsby not found. Installing Gatsby..."
-    npm install -g gatsby
+if ! npm list gatsby >/dev/null 2>&1; then
+    echo "Gatsby not found in the frontend. Installing Gatsby..."
+    npm install gatsby@^5.13.7
 else
-    echo "Gatsby is already installed."
+    echo "Gatsby is already installed in the frontend."
 fi
 
-# Check if gatsby-plugin-mdx is installed
 if ! npm list gatsby-plugin-mdx >/dev/null 2>&1; then
-    echo "gatsby-plugin-mdx not found. Installing gatsby-plugin-mdx..."
-    npm install gatsby-plugin-mdx
+    echo "gatsby-plugin-mdx not found in the frontend. Installing gatsby-plugin-mdx..."
+    npm install gatsby-plugin-mdx@^5.13.1
 else
-    echo "gatsby-plugin-mdx is already installed."
+    echo "gatsby-plugin-mdx is already installed in the frontend."
 fi
 
-cd frontend/
+if ! npm list react >/dev/null 2>&1; then
+    echo "React not found in the frontend. Installing React..."
+    npm install react@^18.2.0
+else
+    echo "React is already installed."
+fi
+
+if ! npm list react-dom >/dev/null 2>&1; then
+    echo "React-DOM not found in the frontend. Installing React-DOM..."
+    npm install react-dom@^18.2.0
+else
+    echo "React-DOM is already installed."
+fi
+
+if ! npm list typescript >/dev/null 2>&1; then
+    echo "TypeScript not found in the frontend. Installing TypeScript..."
+    npm install typescript@^5.3.3
+else
+    echo "TypeScript is already installed."
+fi
+
 npm run build
 cd ..
 docker compose -f postgres-compose.yaml up &
