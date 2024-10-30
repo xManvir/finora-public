@@ -1,116 +1,273 @@
-import * as React from "react"
-import type { HeadFC, PageProps } from "gatsby"
+import React, { useState, useEffect } from "react";
+import 'bootstrap/dist/css/bootstrap.min.css';
+import { Modal, Button } from 'react-bootstrap';
 
-const IndexPage: React.FC<PageProps> = () => {
-  const [userId, setUserId] = React.useState<string>("");
-  const [amount, setAmount] = React.useState<number>("");
-  const [category, setCategory] = React.useState<string>("");
-  const [date, setDate] = React.useState<string>("");
-  const [description, setDescription] = React.useState<string>("");
-  const [result, setResult] = React.useState<string | null>(null);
-  const [transactions, setTransactions] = React.useState<any[]>([]);
+const TransactionTracker: React.FC = () => {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [newAmount, setNewAmount] = useState<string>("");
+  const [newCategory, setNewCategory] = useState<string>("");
+  const [newDate, setNewDate] = useState<string>("");
+  const [newDescription, setNewDescription] = useState<string>("");
 
-  React.useEffect(() => {
-      if (userId) {
-        const fetchTransactions = async () => {
-          try {
-            const response = await fetch(`http://localhost:8080/api/transactions/${userId}`);
-            const data = await response.json();
-            setTransactions(data);
-          } catch (error) {
-            console.error("Error fetching transactions:", error);
-          }
-        };
+  const [editTransaction, setEditTransaction] = useState<any>(null);
+  const [editAmount, setEditAmount] = useState<string>("");
+  const [editCategory, setEditCategory] = useState<string>("");
+  const [editDate, setEditDate] = useState<string>("");
+  const [editDescription, setEditDescription] = useState<string>("");
 
-        fetchTransactions();
-      }
-    }, [userId]);
+  const [transactions, setTransactions] = useState<any[]>([]);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleAddTransaction = async () => {
-      if (!userId || amount <= 0 || !category || !date) {
-        alert("Please enter valid transaction data.");
-        return;
-      }
+  useEffect(() => {
+    const mockLogin = async () => {
+      const authData = await simulateAuth();
+      setUserId(authData.userId);
+    };
+    mockLogin();
+  }, []);
 
-      const response = await fetch("http://localhost:8080/api/transactions", {
-        method: "POST",
+  const simulateAuth = async () => {
+    return new Promise<{ userId: string }>((resolve) => {
+      setTimeout(() => {
+        resolve({ userId: "Manvir" });
+      }, 1000);
+    });
+  };
+
+  useEffect(() => {
+    if (userId) {
+      const fetchTransactions = async () => {
+        try {
+          const response = await fetch(`http://localhost:8080/api/transactions/${userId}`);
+          const data = await response.json();
+          setTransactions(data);
+        } catch (error) {
+          console.error("Error fetching transactions:", error);
+        }
+      };
+      fetchTransactions();
+    }
+  }, [userId]);
+
+  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+
+    if (/^\d*\.?\d{0,2}$/.test(value)) {
+      setNewAmount(value);
+    }
+  };
+
+  const handleAmountBlur = () => {
+    if (newAmount) {
+      const formattedAmount = parseFloat(newAmount).toFixed(2);
+      setNewAmount(formattedAmount);
+    }
+  };
+
+  const handleEditAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+
+    if (/^\d*\.?\d{0,2}$/.test(value)) {
+      setEditAmount(value);
+    }
+  };
+
+  const handleEditAmountBlur = () => {
+    if (editAmount) {
+      const formattedAmount = parseFloat(editAmount).toFixed(2);
+      setEditAmount(formattedAmount);
+    }
+  };
+
+  const handleEditTransaction = (transaction: any) => {
+    setEditTransaction(transaction);
+    setEditAmount(transaction.amount.toFixed(2));
+    setEditCategory(transaction.category);
+    setEditDate(transaction.date);
+    setEditDescription(transaction.description);
+    setIsModalOpen(true);
+  };
+
+  const handleSaveEditTransaction = async () => {
+    if (!editTransaction || !editTransaction.transactionId || parseFloat(editAmount) <= 0 || !editCategory.trim() || !editDate) {
+      alert("Please enter valid data.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:8080/api/transactions/${editTransaction.transactionId}`, {
+        method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ userId, amount, category, date, description }),
+        body: JSON.stringify({
+          userId: editTransaction.userId,
+          amount: parseFloat(editAmount),
+          category: editCategory,
+          date: editDate,
+          description: editDescription,
+        }),
       });
 
       if (response.ok) {
-        setResult("Transaction saved successfully");
-        const fetchTransactions = async () => {
-          try {
-            const response = await fetch(`http://localhost:8080/api/transactions/${userId}`);
-            const data = await response.json();
-            setTransactions(data);
-          } catch (error) {
-            console.error("Error fetching transactions:", error);
-          }
-        };
-        fetchTransactions(); //Update transactions on screen after click
-
-        setUserId(""); setAmount(""); setCategory(""); setDate(""); setDescription(""); //set inputs to blank
+        const updatedTransactions = await fetch(`http://localhost:8080/api/transactions/${userId}`).then(res => res.json());
+        setTransactions(updatedTransactions);
+        setIsModalOpen(false);
       } else {
-        setResult("Failed to save transaction");
+        console.error("Failed to save the transaction. Server response:", response);
+        alert("Failed to save transaction.");
       }
+    } catch (error) {
+      console.error("Error saving the transaction:", error);
+      alert("An error occurred while saving the transaction.");
+    }
   };
+
+  const handleAddTransaction = async () => {
+      if (!newAmount || !newCategory || !newDate || parseFloat(newAmount) <= 0) {
+        alert("Please enter valid data.");
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:8080/api/transactions', {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: userId,
+            amount: parseFloat(newAmount),
+            category: newCategory,
+            date: newDate,
+            description: newDescription,
+          }),
+        });
+
+        if (response.ok) {
+          const updatedTransactions = await fetch(`http://localhost:8080/api/transactions/${userId}`).then(res => res.json());
+          setTransactions(updatedTransactions);
+
+          setNewAmount("");
+          setNewCategory("");
+          setNewDate("");
+          setNewDescription("");
+        } else {
+          console.error("Failed to add the transaction. Server response:", response);
+          alert("Failed to add transaction.");
+        }
+      } catch (error) {
+        console.error("Error adding the transaction:", error);
+        alert("An error occurred while adding the transaction.");
+      }
+    };
+
   return (
-      <div>
-        <h1>Transaction Tracker</h1>
-        <div>
+    <div className="container mt-5">
+      <h1 className="text-center mb-4">Transaction Tracker</h1>
+
+      <div className="mb-4">
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="User ID"
+          value={userId || ""}
+          disabled
+        />
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="Amount"
+          value={newAmount}
+          onChange={handleAmountChange}
+          onBlur={handleAmountBlur}
+        />
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="Category"
+          value={newCategory}
+          onChange={(e) => setNewCategory(e.target.value)}
+        />
+        <input
+          type="date"
+          className="form-control mb-2"
+          value={newDate}
+          onChange={(e) => setNewDate(e.target.value)}
+        />
+        <input
+          type="text"
+          className="form-control mb-2"
+          placeholder="Description (optional)"
+          value={newDescription}
+          onChange={(e) => setNewDescription(e.target.value)}
+        />
+        <button className="btn btn-primary" onClick={handleAddTransaction}>Add Transaction</button>
+      </div>
+
+      <div className="mt-5">
+        <h2 className="mb-4">All Transactions for User: {userId || "Loading..."}</h2>
+        {transactions.length === 0 ? (
+          <p>No transactions found.</p>
+        ) : (
+          <ul className="list-group">
+            {transactions.map((transaction) => (
+              <li key={transaction.transactionId} className="list-group-item d-flex justify-content-between align-items-center">
+                {transaction.date}: {transaction.category} - ${transaction.amount.toFixed(2)} (Description: {transaction.description || "N/A"})
+                <button className="btn btn-sm btn-secondary" onClick={() => handleEditTransaction(transaction)}>
+                  Edit
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Modal show={isModalOpen} onHide={() => setIsModalOpen(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Transaction</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
           <input
             type="text"
-            placeholder="User ID"
-            value={userId}
-            onChange={(e) => setUserId(e.target.value)}
-          />
-          <input
-            type="text"
-            inputMode="decimal"
+            className="form-control mb-2"
             placeholder="Amount"
-            pattern="^\d+(\.\d{1,2})?$" //will store only numbers (e.g., 2d is saved as 2)
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            value={editAmount}
+            onChange={handleEditAmountChange}
+            onBlur={handleEditAmountBlur}
           />
           <input
             type="text"
+            className="form-control mb-2"
             placeholder="Category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            value={editCategory}
+            onChange={(e) => setEditCategory(e.target.value)}
           />
           <input
             type="date"
-            placeholder="Date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
+            className="form-control mb-2"
+            value={editDate}
+            onChange={(e) => setEditDate(e.target.value)}
           />
           <input
             type="text"
-            placeholder="Description (optional)"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            className="form-control mb-2"
+            placeholder="Description"
+            value={editDescription}
+            onChange={(e) => setEditDescription(e.target.value)}
           />
-          <button onClick={handleAddTransaction}>Add Transaction</button>
-        </div>
-
-        <div>Result: {result}</div>
-        <h2>All Transactions for User: {userId}</h2>
-        <ul>
-          {transactions.map((transaction) => (
-            <li key={transaction.transactionId}>
-              {transaction.date}: {transaction.category} - ${transaction.amount} (Description: {transaction.description || "N/A"})
-            </li>
-          ))}
-        </ul>
-      </div>
-    );  //Print out the database
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleSaveEditTransaction}>
+            Save Changes
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </div>
+  );
 };
 
-
-export default IndexPage
-
-export const Head: HeadFC = () => <title>Home Page</title>
+export default TransactionTracker;

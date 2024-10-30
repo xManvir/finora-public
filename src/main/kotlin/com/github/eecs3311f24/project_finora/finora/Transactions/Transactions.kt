@@ -6,11 +6,11 @@ import jakarta.persistence.*
 @Table(name = "transactions")
 class Transactions (
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val expenseId: Long = 0,
-    val userId: String,
-    val amount: Double,
-    val category: String,
-    val date: String,
-    val description: String?= null,
+    val transactionId: Long = 0,
+    var userId: String,
+    var amount: Double,
+    var category: String,
+    var date: String,
+    var description: String?= null,
 ){
 }
