@@ -88,6 +88,29 @@ const TransactionTracker: React.FC = () => {
     setIsModalOpen(true);
   };
 
+  const handleDeleteTransaction = async (transactionId: number) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this transaction?");
+    if (!confirmDelete) return;
+
+    try {
+      const response = await fetch(`http://localhost:8080/api/transactions/${transactionId}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        setTransactions((prevTransactions) =>
+          prevTransactions.filter((transaction) => transaction.transactionId !== transactionId)
+        );
+      } else {
+        console.error("Failed to delete the transaction. Server response:", response);
+        alert("Failed to delete transaction.");
+      }
+    } catch (error) {
+      console.error("Error deleting the transaction:", error);
+      alert("An error occurred while deleting the transaction.");
+    }
+  };
+
   const handleSaveEditTransaction = async () => {
     if (!editTransaction || !editTransaction.transactionId || parseFloat(editAmount) <= 0 || !editCategory.trim() || !editDate) {
       alert("Please enter valid data.");
@@ -214,9 +237,14 @@ const TransactionTracker: React.FC = () => {
             {transactions.map((transaction) => (
               <li key={transaction.transactionId} className="list-group-item d-flex justify-content-between align-items-center">
                 {transaction.date}: {transaction.category} - ${transaction.amount.toFixed(2)} (Description: {transaction.description || "N/A"})
-                <button className="btn btn-sm btn-secondary" onClick={() => handleEditTransaction(transaction)}>
-                  Edit
-                </button>
+                <div>
+                  <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEditTransaction(transaction)}>
+                    Edit
+                  </button>
+                  <button className="btn btn-sm btn-danger" onClick={() => handleDeleteTransaction(transaction.transactionId)}>
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ul>

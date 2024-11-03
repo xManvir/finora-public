@@ -52,6 +52,16 @@ class TransactionsController(val transactionRepo: TransactionsRepository) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Transaction not found")
         }
     }
+
+    @DeleteMapping("/{transactionId}")
+    fun deleteTransaction(@PathVariable transactionId: Long): ResponseEntity<String> {
+        return if (transactionRepo.existsById(transactionId)) {
+            transactionRepo.deleteById(transactionId)
+            ResponseEntity.ok("Transaction deleted successfully")
+        } else {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body("Transaction not found")
+        }
+    }
 }
 
 data class TransactionRequest(
