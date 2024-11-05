@@ -1,5 +1,6 @@
 package com.github.eecs3311f24.project_finora.finora.auth.user
 
+import com.github.eecs3311f24.project_finora.finora.auth.AuthPackage
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Primary
 import org.springframework.data.repository.findByIdOrNull
@@ -22,6 +23,7 @@ interface UserAuthDAO {
 /**
  * Used for modifying user auth information
  */
+@AuthPackage
 @Component
 internal interface PrivilegedUserAuthDAO : UserAuthDAO {
     fun getUserEntityByUsername(username: String): UserEntity?
@@ -42,6 +44,7 @@ internal interface PrivilegedUserAuthDAO : UserAuthDAO {
 
 }
 
+@AuthPackage
 @Component
 @Primary
 private class UserAuthDAOImplementation @Autowired constructor(private val repository: UserRepository) :

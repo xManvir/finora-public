@@ -8,7 +8,9 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.web.SecurityFilterChain
 
-
+/**
+ * Class to configure spring security. Put relevant beans inside.
+ */
 @Configuration
 @EnableWebSecurity
 class SecurityConfig {
@@ -33,5 +35,6 @@ class SecurityConfig {
      */
     @Bean
     fun finoraUserDetailsService() = FinoraUserDetailsService()
+
 
 }

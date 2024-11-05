@@ -31,6 +31,12 @@ dependencies {
 	testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
 	testImplementation("org.springframework.security:spring-security-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+//	For validation
+	implementation("org.hibernate.validator:hibernate-validator")
+	implementation("org.glassfish.expressly:expressly:6.0.0-M1")
+//	In-memory database for running tests
+	testRuntimeOnly("com.h2database:h2")
 }
 
 kotlin {

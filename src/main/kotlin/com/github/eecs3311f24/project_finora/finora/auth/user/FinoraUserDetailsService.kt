@@ -13,12 +13,11 @@ import org.springframework.stereotype.Service
 class FinoraUserDetailsService : UserDetailsService {
 
     @Autowired
-    private lateinit var repository: UserRepository
+    private lateinit var userAuth: UserAuthDAO
 
     override fun loadUserByUsername(username: String): UserDetails {
-        val entity = repository.findByUsernameIgnoreCase(username)
+        return userAuth.getUserByUsername(username)
             ?: throw UsernameNotFoundException(username)
-        return entity
     }
 
 }

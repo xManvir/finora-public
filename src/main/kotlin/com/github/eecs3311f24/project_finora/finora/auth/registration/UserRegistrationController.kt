@@ -1,7 +1,9 @@
 package com.github.eecs3311f24.project_finora.finora.auth.registration
 
+import com.github.eecs3311f24.project_finora.finora.auth.AuthPackage
 import com.github.eecs3311f24.project_finora.finora.auth.user.PrivilegedUserAuthDAO
 import com.github.eecs3311f24.project_finora.finora.auth.user.UserEntity
+import jakarta.validation.Validator
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
@@ -10,10 +12,13 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
+@OptIn(AuthPackage::class)
 @RestController
 @RequestMapping("/auth/registration")
-//@CrossOrigin
-class UserRegistrationController @Autowired internal constructor(private val userAuth: PrivilegedUserAuthDAO) {
+class UserRegistrationController @Autowired internal constructor(
+    private val userAuth: PrivilegedUserAuthDAO,
+    private val validator: Validator
+) {
 
     @PostMapping("")
     fun handleUserRegistration(@RequestBody request: RegistrationRequest): ResponseEntity<RegistrationResponse> {
@@ -29,4 +34,5 @@ class UserRegistrationController @Autowired internal constructor(private val use
             else -> ResponseEntity(ResponseError("Other error"), HttpStatusCode.valueOf(400))
         }
     }
+
 }
