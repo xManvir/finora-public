@@ -18,7 +18,7 @@ spring:
     exclude:
       #      Spring forces you through a login page before you can access this website if you don't have this
       - org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
-debug: true
+#debug: true
 
 logging:
   level:
