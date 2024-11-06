@@ -30,18 +30,12 @@ internal interface PrivilegedUserAuthDAO : UserAuthDAO {
     fun getUserEntityById(id: Long): UserEntity?
     fun createNewUser(newUser: UserEntity): CreateUserStatus
     fun updateUserDetails(editedUser: UserEntity)
+}
 
-    enum class CreateUserStatus {
-        SUCCESS, USERNAME_ALREADY_EXISTS,
-        INVALID_USERNAME, INVALID_PASSWORD,
-        ;
-
-        var message: String? = null
-            internal set
-
-        val ok: Boolean get() = this === SUCCESS
-    }
-
+@AuthPackage
+internal enum class CreateUserStatus(val message: String) {
+    SUCCESS("User successfully created."),
+    USERNAME_ALREADY_EXISTS("Error: Username already exists.")
 }
 
 @AuthPackage
@@ -62,10 +56,10 @@ private class UserAuthDAOImplementation @Autowired constructor(private val repos
         return repository.findByIdOrNull(id)
     }
 
-    override fun createNewUser(newUser: UserEntity): PrivilegedUserAuthDAO.CreateUserStatus {
-        if (doesUserExist(newUser.username)) return PrivilegedUserAuthDAO.CreateUserStatus.USERNAME_ALREADY_EXISTS
+    override fun createNewUser(newUser: UserEntity): CreateUserStatus {
+        if (doesUserExist(newUser.username)) return CreateUserStatus.USERNAME_ALREADY_EXISTS
         repository.save(newUser)
-        return PrivilegedUserAuthDAO.CreateUserStatus.SUCCESS
+        return CreateUserStatus.SUCCESS
     }
 
     override fun updateUserDetails(editedUser: UserEntity) {

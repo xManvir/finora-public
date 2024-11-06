@@ -16,7 +16,7 @@ import kotlin.reflect.jvm.javaConstructor
 @AuthPackage
 @Entity
 @Table(name = "AUTH")
-internal class UserEntity(
+internal class UserEntity private constructor(
 
     @ValidUsername
     @Column(unique = true, nullable = false)
@@ -105,13 +105,14 @@ internal class UserEntity(
 
         /**
          * Builder
+         *
          */
         fun build(
             username: String, rawPassword: String,
             authorities: MutableSet<GrantedAuthority> = mutableSetOf(SimpleGrantedAuthority("USER")),
             accountNonExpired: Boolean = true, accountNonLocked: Boolean = true, credentialsNonExpired: Boolean = true,
             enabled: Boolean = true,
-        ): Result<UserEntity> {
+        ): UserCreationResult {
             val violations = executableValidator.validateConstructorParameters(
                 ::UserEntity::javaConstructor.get(),
                 listOf(
@@ -119,18 +120,26 @@ internal class UserEntity(
                     accountNonLocked, credentialsNonExpired, enabled
                 ).toTypedArray()
             )
-            if (violations.isEmpty()) return Result.success(
+            if (violations.isEmpty()) return UserCreationResult.Ok(
                 UserEntity(
                     username, rawPassword, authorities, accountNonExpired,
                     accountNonLocked, credentialsNonExpired, enabled
                 )
             )
-            return Result.failure(EntityInvalidException(violations))
+            return UserCreationResult.Err(violations)
         }
     }
 
-    class EntityInvalidException(var violations: Set<ConstraintViolation<UserEntity>>) : Throwable()
+}
 
+@AuthPackage
+internal sealed interface UserCreationResult {
+    data class Ok(val user : UserEntity) : UserCreationResult
+    data class Err(val errors: Set<ConstraintViolation<UserEntity>>) : UserCreationResult {
+        override fun toString(): String {
+            return errors.map { v -> v.message }.reduce { acc, s ->  acc + "\n" + s}
+        }
+    }
 }
 
 @Converter

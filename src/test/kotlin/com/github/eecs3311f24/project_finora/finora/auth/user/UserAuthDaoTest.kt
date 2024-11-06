@@ -26,4 +26,16 @@ internal class UserAuthDaoTest(@Autowired var dao: PrivilegedUserAuthDAO) {
         val user1 = dao.getUserEntityByUsername("test_these-chars")!!
         assertEquals("test_these-chars", user1.username)
     }
+
+    @Test
+    fun test_createUserInvalidUsername() {
+        val invalidUsername = UserEntity.build("Invalid-Chars:.,", "123456")
+        assert(invalidUsername.isFailure)
+    }
+
+    @Test
+    fun test_createUserPasswordTooShort() {
+        val passwordTooShort = UserEntity.build("User531", "12345")
+        assert(passwordTooShort.isFailure)
+    }
 }
