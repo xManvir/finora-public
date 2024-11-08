@@ -5,8 +5,8 @@ import { Modal, Button } from 'react-bootstrap';
 const TransactionTracker: React.FC = () => {
   const [userId, setUserId] = useState<string | null>(null);
   const [newAmount, setNewAmount] = useState<string>("");
-  const [newCategory, setNewCategory] = useState<string>("");
   const [newDate, setNewDate] = useState<string>("");
+  const [newPurpose, setNewPurpose] = useState<string>("");
   const [newDescription, setNewDescription] = useState<string>("");
 
   const [editTransaction, setEditTransaction] = useState<any>(null);
@@ -146,44 +146,42 @@ const TransactionTracker: React.FC = () => {
     }
   };
 
-  const handleAddTransaction = async () => {
-      if (!newAmount || !newCategory || !newDate || parseFloat(newAmount) <= 0) {
-        alert("Please enter valid data.");
-        return;
+  const handleAddTransaction = async (type: "Income" | "Expense") => {
+    if (!newAmount || !newDate || parseFloat(newAmount) <= 0) {
+      alert("Please enter valid data.");
+      return;
+    }
+
+    try {
+      const response = await fetch('http://localhost:8080/api/transactions', {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: userId,
+          amount: parseFloat(newAmount),
+          category: type, // Set category based on the button clicked
+          date: newDate,
+          description: newDescription,
+        }),
+      });
+
+      if (response.ok) {
+        const updatedTransactions = await fetch(`http://localhost:8080/api/transactions/${userId}`).then(res => res.json());
+        setTransactions(updatedTransactions);
+        setNewAmount("");
+        setNewDate("");
+        setNewDescription("");
+      } else {
+        console.error("Failed to add the transaction. Server response:", response);
+        alert("Failed to add transaction.");
       }
-
-      try {
-        const response = await fetch('http://localhost:8080/api/transactions', {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            userId: userId,
-            amount: parseFloat(newAmount),
-            category: newCategory,
-            date: newDate,
-            description: newDescription,
-          }),
-        });
-
-        if (response.ok) {
-          const updatedTransactions = await fetch(`http://localhost:8080/api/transactions/${userId}`).then(res => res.json());
-          setTransactions(updatedTransactions);
-
-          setNewAmount("");
-          setNewCategory("");
-          setNewDate("");
-          setNewDescription("");
-        } else {
-          console.error("Failed to add the transaction. Server response:", response);
-          alert("Failed to add transaction.");
-        }
-      } catch (error) {
-        console.error("Error adding the transaction:", error);
-        alert("An error occurred while adding the transaction.");
-      }
-    };
+    } catch (error) {
+      console.error("Error adding the transaction:", error);
+      alert("An error occurred while adding the transaction.");
+    }
+  };
 
   return (
     <div className="container mt-5">
@@ -193,30 +191,17 @@ const TransactionTracker: React.FC = () => {
         <input
           type="text"
           className="form-control mb-2"
-          placeholder="User ID"
-          value={userId || ""}
-          disabled
-        />
-        <input
-          type="text"
-          className="form-control mb-2"
           placeholder="Amount"
           value={newAmount}
           onChange={handleAmountChange}
           onBlur={handleAmountBlur}
         />
         <input
-          type="text"
-          className="form-control mb-2"
-          placeholder="Category"
-          value={newCategory}
-          onChange={(e) => setNewCategory(e.target.value)}
-        />
-        <input
           type="date"
           className="form-control mb-2"
           value={newDate}
           onChange={(e) => setNewDate(e.target.value)}
+          onFocus={(e) => e.target.showPicker && e.target.showPicker()}
         />
         <input
           type="text"
@@ -225,11 +210,16 @@ const TransactionTracker: React.FC = () => {
           value={newDescription}
           onChange={(e) => setNewDescription(e.target.value)}
         />
-        <button className="btn btn-primary" onClick={handleAddTransaction}>Add Transaction</button>
+        <button className="btn btn-primary me-2" onClick={() => handleAddTransaction("Expense")}>
+          Add Expense
+        </button>
+        <button className="btn btn-success" onClick={() => handleAddTransaction("Income")}>
+          Add Income
+        </button>
       </div>
 
       <div className="mt-5">
-        <h2 className="mb-4">All Transactions for User: {userId || "Loading..."}</h2>
+        <h2 className="mb-4">All Transactions</h2>
         {transactions.length === 0 ? (
           <p>No transactions found.</p>
         ) : (
