@@ -1,5 +1,6 @@
 package com.github.eecs3311f24.project_finora.finora.auth.registration
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -7,8 +8,10 @@ import org.springframework.http.ResponseEntity
 import java.io.Serializable
 
 internal abstract class RegistrationResponse(
+    @JsonIgnore
     val statusCode: HttpStatusCode,
 ) : Serializable {
+    @JsonIgnore
     fun getResponse(): ResponseEntity<Serializable> {
         return ResponseEntity(this, statusCode)
     }

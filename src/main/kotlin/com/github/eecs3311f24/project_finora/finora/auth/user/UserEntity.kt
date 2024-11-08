@@ -136,8 +136,9 @@ internal class UserEntity private constructor(
 internal sealed interface UserCreationResult {
     data class Ok(val user : UserEntity) : UserCreationResult
     data class Err(val errors: Set<ConstraintViolation<UserEntity>>) : UserCreationResult {
-        override fun toString(): String {
-            return errors.map { v -> v.message }.reduce { acc, s ->  acc + "\n" + s}
+        fun getMessages(): String {
+            val constraintMessages =  errors.map { v -> v.message }
+            return constraintMessages.joinToString(separator = "\n")
         }
     }
 }

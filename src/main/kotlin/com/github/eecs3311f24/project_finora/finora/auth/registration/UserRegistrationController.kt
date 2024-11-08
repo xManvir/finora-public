@@ -28,14 +28,14 @@ class UserRegistrationController @Autowired internal constructor(
     }
 
     private fun registerUser(username: String, password: String): RegistrationResponse {
-        when (val creationResult = UserEntity.build(username, password)) {
+        return when (val creationResult = UserEntity.build(username, password)) {
 
             is UserCreationResult.Err ->
-                return RegistrationResponse.BadArgument(creationResult.toString())
+                RegistrationResponse.BadArgument(creationResult.getMessages())
 
             is UserCreationResult.Ok -> {
                 val status = userAuth.createNewUser(creationResult.user)
-                return when (status) {
+                when (status) {
                     CreateUserStatus.SUCCESS -> RegistrationResponse.Ok()
                     CreateUserStatus.USERNAME_ALREADY_EXISTS -> RegistrationResponse.UsernameTaken()
                 }

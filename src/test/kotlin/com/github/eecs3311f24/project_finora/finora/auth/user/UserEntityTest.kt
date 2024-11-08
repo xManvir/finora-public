@@ -17,9 +17,10 @@ internal class UserEntityTest() {
 
     @Test
     fun test_createUser01() {
-        val result = UserEntity.build("user123456", "123456")
-        assert(result.isSuccess)
-        val entity = result.getOrThrow()
+        var result = UserEntity.build("user123456", "123456")
+        assert(result is UserCreationResult.Ok)
+        result = result as UserCreationResult.Ok
+        val entity = result.user
         assertEquals("user123456", entity.username)
         assert(passwordEncoder.matches("123456", entity.hashedPassword))
     }

@@ -1,13 +1,18 @@
 import { HeadFC } from "gatsby";
 import * as React from "react";
-import * as httpUtil from "../util/HttpUtil"
+import * as httpUtil from "../util/HttpUtil";
+import { Alert, Button, Form, FormControl, FormLabel, Stack } from "react-bootstrap";
+import "../css/show-linebreaks.css"
 
 // TODO: Move these somewhere better
 const registrationUri = "/auth/registration";
-const successRedirectUri = "/user/home"
+const successRedirectUri = "/index.html"
 
 type ErrorString = string;
 
+/**
+ * Class holding registration information to be submitted to the server.
+ */
 class RegistrationInformation {
     readonly username: string;
     readonly password: string;
@@ -33,32 +38,45 @@ class RegistrationInformation {
         if ((await response).ok) {
             window.location.assign(successRedirectUri);
         } else {
-            // TODO: Show error message
-            return ""
+            const responseObj = (await response).json()
+            const errorMsg = (await responseObj).message ??= "An error has occurred"
+            return errorMsg;
         }
     }
 }
 
-
+/**
+ * Properties for creating a form entry.
+ */
 interface FormProps {
     label: string;
     name: string;
+    hideInput?: boolean;
+    placeholder?: string;
 }
 
-const Input: React.FC<FormProps> = ({ label, name }) => {
+const Input: React.FC<FormProps> = ({ label, name: name, hideInput = false, placeholder = "" }) => {
     return (
-        <label>
-            {label}
-            <input type="text" name={name} minLength={1} />
-        </label>
+        <Form.Group>
+            <Form.Label>
+                {label}
+            </Form.Label>
+            <FormControl name={name} minLength={1} placeholder={placeholder} {...(hideInput ? { type: "password" } : {})} />
+        </Form.Group>
     )
 }
 
 
 const RegistrationForm: React.FC = () => {
-    function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+
+    const [errorMsg, setErrorMsg] = React.useState("")
+
+
+    async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         // Don't auto refresh page
         event.preventDefault()
+
+        setErrorMsg("")
 
         type FormInputNames = {
             username: { value: string };
@@ -66,32 +84,37 @@ const RegistrationForm: React.FC = () => {
         }
 
         const target = event.target as typeof event.target & FormInputNames
-        var regInfo = RegistrationInformation.build(target.username.value, target.password.value);
+        var regInfo = RegistrationInformation.build(target.username?.value, target.password?.value);
         if (typeof regInfo === "string") {
-            // TODO: Display error message
-        } else regInfo.submitRegistration();
-
+            setErrorMsg(regInfo);
+        } else (setErrorMsg((await regInfo.submitRegistration()) as string));
     }
 
 
     return (
-        <form onSubmit={handleSubmit}>
-            <Input label="Username:" name="username" />
+        <Form onSubmit={handleSubmit}>
+            <Input label="Username:" name="username" placeholder="Username" />
             <br />
-            <Input label="Password:" name="password" />
+            <Input label="Password:" name="password" hideInput={true} placeholder="Password" />
             <br />
-            <button name="submitButton" type="submit" value="Register">
+            <Button name="submitButton" type="submit" value="Register">
                 Submit
-            </button>
-        </form>
+            </Button>
+            <br />
+            {errorMsg ? <Alert className="alert alert-warning show-linebreaks">{errorMsg} </Alert> : <></>}
+        </Form>
     )
 }
 
 const Page: React.FC = () => {
     return (
         <main>
-            <h1>Create an Account</h1><br />
-            <RegistrationForm />
+            <div className="mt-4">
+                <Stack className="col-md-5 mx-auto bg-light border p-4 rounded-5">
+                    <h1>Create an Account</h1><br />
+                    <RegistrationForm />
+                </Stack>
+            </div>
         </main>
     )
 }
