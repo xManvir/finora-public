@@ -30,7 +30,7 @@ A [Dockerfile](./Dockerfile) has been provided to build and launch Finora. It bu
 
 The frontend must be compiled before the backend, as the backend relies on it.
 
-The compiled website will be in `frontend/build`. In order to be included into the backend, the compiled website must be in `src/main/resources/static` ([or other default directories](https://docs.spring.io/spring-boot/docs/1.4.3.RELEASE/reference/html/boot-features-developing-web-applications.html#boot-features-spring-mvc-static-contenthttps:/)). `src/main/resources/static` is currently a symlink to `frontend/build` which should work for most cases.
+The compiled website will be in `frontend/public`. In order to be included into the backend, the compiled website must be in `src/main/resources/public` ([or other default directories](https://docs.spring.io/spring-boot/docs/1.4.3.RELEASE/reference/html/boot-features-developing-web-applications.html#boot-features-spring-mvc-static-contenthttps:/)). `src/main/resources/public` is currently a symlink to `frontend/public` which should work for most cases.
 
 #### Building with Docker
 
@@ -40,7 +40,7 @@ The frontend can be build with docker and used together with a [native backend b
 
 #### Building with NPM
 
-Requirements: NodeJS (and npm, it's package manager). Must be run in the `frontend/` directory.
+Requirements: NodeJS v18-20 (and npm, it's package manager). Must be run in the `frontend/` directory.
 
 ```
 npm run build
