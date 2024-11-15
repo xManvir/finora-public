@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RestController
 class LoginController (@Autowired val authDAO: UserAuthDAO){
     @GetMapping("/id")
     fun getUserId(): String? {
-        return (authDAO.getCurrentUser()?.id).toString();
+        return when (val id = (authDAO.getCurrentUser()?.id)) {
+            null -> null;
+            else -> id.toString();
+        }
     }
 }
