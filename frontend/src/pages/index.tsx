@@ -19,20 +19,22 @@ const TransactionTracker: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    const mockLogin = async () => {
-      const authData = await simulateAuth();
-      setUserId(authData.userId);
-    };
-    mockLogin();
-  }, []);
+      const fetchUserId = async () => {
+        try {
+          const response = await fetch("/api/login/id");
+          if (response.ok) {
+            const userId = await response.text();
+            setUserId(userId);
+          } else {
+            console.error("Failed to fetch user ID");
+          }
+        } catch (error) {
+          console.error("Error fetching user ID:", error);
+        }
+      };
+      fetchUserId();
+    }, []);
 
-  const simulateAuth = async () => {
-    return new Promise<{ userId: string }>((resolve) => {
-      setTimeout(() => {
-        resolve({ userId: "Manvir" });
-      }, 1000);
-    });
-  };
 
   useEffect(() => {
     if (userId) {
@@ -186,7 +188,6 @@ const TransactionTracker: React.FC = () => {
   return (
     <div className="container mt-5">
       <h1 className="text-center mb-4">Transaction Tracker</h1>
-
       <div className="mb-4">
         <input
           type="text"
