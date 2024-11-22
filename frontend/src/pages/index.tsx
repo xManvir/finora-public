@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { Modal, Button } from 'react-bootstrap';
+import { FinoraNavbar } from "../components/navbar";
 
 const TransactionTracker: React.FC = () => {
   const [userId, setUserId] = useState<string | null>(null);
@@ -186,106 +187,109 @@ const TransactionTracker: React.FC = () => {
   };
 
   return (
-    <div className="container mt-5">
-      <h1 className="text-center mb-4">Transaction Tracker</h1>
-      <div className="mb-4">
-        <input
-          type="text"
-          className="form-control mb-2"
-          placeholder="Amount"
-          value={newAmount}
-          onChange={handleAmountChange}
-          onBlur={handleAmountBlur}
-        />
-        <input
-          type="date"
-          className="form-control mb-2"
-          value={newDate}
-          onChange={(e) => setNewDate(e.target.value)}
-          onFocus={(e) => e.target.showPicker && e.target.showPicker()}
-        />
-        <input
-          type="text"
-          className="form-control mb-2"
-          placeholder="Description (optional)"
-          value={newDescription}
-          onChange={(e) => setNewDescription(e.target.value)}
-        />
-        <button className="btn btn-primary me-2" onClick={() => handleAddTransaction("Expense")}>
-          Add Expense
-        </button>
-        <button className="btn btn-success" onClick={() => handleAddTransaction("Income")}>
-          Add Income
-        </button>
-      </div>
-
-      <div className="mt-5">
-        <h2 className="mb-4">All Transactions</h2>
-        {transactions.length === 0 ? (
-          <p>No transactions found.</p>
-        ) : (
-          <ul className="list-group">
-            {transactions.map((transaction) => (
-              <li key={transaction.transactionId} className="list-group-item d-flex justify-content-between align-items-center">
-                {transaction.date}: {transaction.category} - ${transaction.amount.toFixed(2)} (Description: {transaction.description || "N/A"})
-                <div>
-                  <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEditTransaction(transaction)}>
-                    Edit
-                  </button>
-                  <button className="btn btn-sm btn-danger" onClick={() => handleDeleteTransaction(transaction.transactionId)}>
-                    Delete
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <Modal show={isModalOpen} onHide={() => setIsModalOpen(false)}>
-        <Modal.Header closeButton>
-          <Modal.Title>Edit Transaction</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
+    <>
+      <FinoraNavbar></FinoraNavbar>
+      <div className="container mt-5">
+        <h1 className="text-center mb-4">Transaction Tracker</h1>
+        <div className="mb-4">
           <input
             type="text"
             className="form-control mb-2"
             placeholder="Amount"
-            value={editAmount}
-            onChange={handleEditAmountChange}
-            onBlur={handleEditAmountBlur}
-          />
-          <input
-            type="text"
-            className="form-control mb-2"
-            placeholder="Category"
-            value={editCategory}
-            onChange={(e) => setEditCategory(e.target.value)}
+            value={newAmount}
+            onChange={handleAmountChange}
+            onBlur={handleAmountBlur}
           />
           <input
             type="date"
             className="form-control mb-2"
-            value={editDate}
-            onChange={(e) => setEditDate(e.target.value)}
+            value={newDate}
+            onChange={(e) => setNewDate(e.target.value)}
+            onFocus={(e) => e.target.showPicker && e.target.showPicker()}
           />
           <input
             type="text"
             className="form-control mb-2"
-            placeholder="Description"
-            value={editDescription}
-            onChange={(e) => setEditDescription(e.target.value)}
+            placeholder="Description (optional)"
+            value={newDescription}
+            onChange={(e) => setNewDescription(e.target.value)}
           />
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSaveEditTransaction}>
-            Save Changes
-          </Button>
-        </Modal.Footer>
-      </Modal>
-    </div>
+          <button className="btn btn-primary me-2" onClick={() => handleAddTransaction("Expense")}>
+            Add Expense
+          </button>
+          <button className="btn btn-success" onClick={() => handleAddTransaction("Income")}>
+            Add Income
+          </button>
+        </div>
+
+        <div className="mt-5">
+          <h2 className="mb-4">All Transactions</h2>
+          {transactions.length === 0 ? (
+            <p>No transactions found.</p>
+          ) : (
+            <ul className="list-group">
+              {transactions.map((transaction) => (
+                <li key={transaction.transactionId} className="list-group-item d-flex justify-content-between align-items-center">
+                  {transaction.date}: {transaction.category} - ${transaction.amount.toFixed(2)} (Description: {transaction.description || "N/A"})
+                  <div>
+                    <button className="btn btn-sm btn-secondary me-2" onClick={() => handleEditTransaction(transaction)}>
+                      Edit
+                    </button>
+                    <button className="btn btn-sm btn-danger" onClick={() => handleDeleteTransaction(transaction.transactionId)}>
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <Modal show={isModalOpen} onHide={() => setIsModalOpen(false)}>
+          <Modal.Header closeButton>
+            <Modal.Title>Edit Transaction</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <input
+              type="text"
+              className="form-control mb-2"
+              placeholder="Amount"
+              value={editAmount}
+              onChange={handleEditAmountChange}
+              onBlur={handleEditAmountBlur}
+            />
+            <input
+              type="text"
+              className="form-control mb-2"
+              placeholder="Category"
+              value={editCategory}
+              onChange={(e) => setEditCategory(e.target.value)}
+            />
+            <input
+              type="date"
+              className="form-control mb-2"
+              value={editDate}
+              onChange={(e) => setEditDate(e.target.value)}
+            />
+            <input
+              type="text"
+              className="form-control mb-2"
+              placeholder="Description"
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+            />
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSaveEditTransaction}>
+              Save Changes
+            </Button>
+          </Modal.Footer>
+        </Modal>
+      </div>
+    </>
   );
 };
 
