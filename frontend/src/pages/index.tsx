@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { Modal, Button } from 'react-bootstrap';
+import { Modal, Button, ProgressBar } from 'react-bootstrap';
 import { FinoraNavbar } from "../components/navbar";
 
 const TransactionTracker: React.FC = () => {
@@ -19,22 +19,25 @@ const TransactionTracker: React.FC = () => {
   const [transactions, setTransactions] = useState<any[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const [savingsGoal, setSavingsGoal] = useState<string>("");
+  const [currentSavings, setCurrentSavings] = useState<string>("");
+
   useEffect(() => {
-      const fetchUserId = async () => {
-        try {
-          const response = await fetch("/api/login/id");
-          if (response.ok) {
-            const userId = await response.text();
-            setUserId(userId);
-          } else {
-            console.error("Failed to fetch user ID");
-          }
-        } catch (error) {
-          console.error("Error fetching user ID:", error);
+    const fetchUserId = async () => {
+      try {
+        const response = await fetch("/api/login/id");
+        if (response.ok) {
+          const userId = await response.text();
+          setUserId(userId);
+        } else {
+          console.error("Failed to fetch user ID");
         }
-      };
-      fetchUserId();
-    }, []);
+      } catch (error) {
+        console.error("Error fetching user ID:", error);
+      }
+    };
+    fetchUserId();
+  }, []);
 
 
   useEffect(() => {
@@ -186,6 +189,27 @@ const TransactionTracker: React.FC = () => {
     }
   };
 
+  const handleSavingsGoalSubmit = () => {
+    if (savingsGoal !== "") {
+      console.log("Savings Goal Set:", savingsGoal);
+    }
+  };
+
+  const handleCurrentSavingsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCurrentSavings(e.target.value);
+  };
+
+  const handleSavingsGoalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSavingsGoal(e.target.value);
+  };
+
+  const parsedSavingsGoal = parseFloat(savingsGoal);
+  const parsedCurrentSavings = parseFloat(currentSavings);
+
+  const validSavingsGoal = !isNaN(parsedSavingsGoal) && parsedSavingsGoal > 0;
+  const validCurrentSavings = !isNaN(parsedCurrentSavings) && parsedCurrentSavings >= 0;
+
+
   return (
     <>
       <FinoraNavbar></FinoraNavbar>
@@ -243,6 +267,38 @@ const TransactionTracker: React.FC = () => {
               ))}
             </ul>
           )}
+        </div>
+        <div>
+          <div>
+            <h2>Savings Goal Tracker</h2>
+            <input
+              type="text"
+              placeholder="Enter your savings goal"
+              value={savingsGoal}
+              onChange={handleSavingsGoalChange}
+            />
+            <Button onClick={handleSavingsGoalSubmit}>Set Savings Goal</Button>
+
+            <div>
+              <h4>Current Savings:</h4>
+              <input
+                type="text"
+                placeholder="Enter your current savings"
+                value={currentSavings}
+                onChange={handleCurrentSavingsChange}
+              />
+
+              {validSavingsGoal && validCurrentSavings && (
+                <div>
+                  <ProgressBar
+                    now={(parsedCurrentSavings / parsedSavingsGoal) * 100}
+                    label={`${((parsedCurrentSavings / parsedSavingsGoal) * 100).toFixed(2)}%`}
+                  />
+                  <p>You need ${(parsedSavingsGoal - parsedCurrentSavings).toFixed(2)} more to reach your goal.</p>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <Modal show={isModalOpen} onHide={() => setIsModalOpen(false)}>
