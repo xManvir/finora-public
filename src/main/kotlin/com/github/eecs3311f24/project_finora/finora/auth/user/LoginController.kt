@@ -15,4 +15,9 @@ class LoginController (@Autowired val authDAO: UserAuthDAO){
             else -> id.toString();
         }
     }
+
+    @GetMapping("/username")
+    fun getUsername(): String? {
+        return authDAO.getCurrentUser()?.username
+    }
 }
