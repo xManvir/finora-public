@@ -1,35 +1,40 @@
-import React, { Children, useState } from "react";
+import React from "react";
 import { Container, Nav, Navbar, NavLinkProps, NavbarText } from "react-bootstrap";
 import { getUsername } from "../util/AuthUtil";
-import { DEFAULT_NAVBAR_LOCATIONS } from "../const/navbar_locations";
-
+import { DEFAULT_NAVBAR_LOCATIONS, LOGIN, REGISTER } from "../const/navbar_locations";
 
 
 const username = await getUsername();
 
+/**
+ * The properties for a navigation button in the navbar.
+ */
 type NavButtonProps = {
+    /**
+     * The text visible on the button.
+     */
     label: string;
+    /**
+     * Where clicking on the button links to.
+     */
     uri: string;
     hideWhenLoggedOut?: boolean;
     hideWhenLoggedIn?: boolean;
     otherProps?: NavLinkProps;
 }
 
-const LOGIN: NavButtonProps = {
-    label: "Login",
-    uri: "/login"
-}
-
-const REGISTER: NavButtonProps = {
-    label: "Register",
-    uri: "/registration",
-}
-
+/**
+ * Array of nav button properties, taken as argument by FinoraNavbar
+ */
 type NavButtonPropsObj = {
     additionalButtons?: NavButtonProps[]
 }
 
-
+/**
+ * Intended to be called and the result used in JSX.
+ * @param collection The default buttons that should be present in the navbar. More can be added through the FC
+ * @returns A react functional component for the navbar.
+ */
 function _FinoraNavbar(collection: NavButtonProps[] = []): React.FC<NavButtonPropsObj> {
     return ({ additionalButtons = [] }) => {
 
@@ -47,11 +52,11 @@ function _FinoraNavbar(collection: NavButtonProps[] = []): React.FC<NavButtonPro
         if (!username) {
             // Logged out
             loginComponents.push(NavBarItem(LOGIN), NavBarItem(REGISTER));
-            buttons = buttons.filter( (but) => !but.hideWhenLoggedOut)
+            buttons = buttons.filter((but) => !but.hideWhenLoggedOut)
         } else {
             // Logged in
-            loginComponents.push( (<Navbar.Text>Welcome: {username}</Navbar.Text>) );
-            buttons = buttons.filter( (but) => !but.hideWhenLoggedIn)
+            loginComponents.push((<Navbar.Text>Welcome: {username}</Navbar.Text>));
+            buttons = buttons.filter((but) => !but.hideWhenLoggedIn)
         }
 
         return (
@@ -70,11 +75,18 @@ function _FinoraNavbar(collection: NavButtonProps[] = []): React.FC<NavButtonPro
 
 }
 
+/**
+ * Contains buttons for the default locations.
+ * Add buttons with the `additionalButtons` prop.
+ * See `DEFAULT_NAVBAR_LOCATIONS`
+ */
 export const FinoraNavbar = _FinoraNavbar(DEFAULT_NAVBAR_LOCATIONS)
 
 /**
- * Add buttons with the `additionalButtons` prop
+ * Does not contain any buttons by default except for registration / login.
+ * Add buttons with the `additionalButtons` prop.
+ * See `DEFAULT_NAVBAR_LOCATIONS`
  */
 export const FinoraNavbarCustom = _FinoraNavbar()
 
-export type { NavButtonProps }
+export type { NavButtonProps, NavButtonPropsObj }
