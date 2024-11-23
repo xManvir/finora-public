@@ -3,6 +3,7 @@ import * as React from "react";
 import * as httpUtil from "../util/HttpUtil";
 import { Alert, Button, Form, FormControl, FormLabel, Stack } from "react-bootstrap";
 import "../css/show-linebreaks.css"
+import { FinoraNavbar } from "../components/navbar";
 
 // TODO: Move these somewhere better
 const registrationUri = "/auth/registration";
@@ -109,6 +110,7 @@ const RegistrationForm: React.FC = () => {
 const Page: React.FC = () => {
     return (
         <main>
+            <FinoraNavbar></FinoraNavbar>
             <div className="mt-4">
                 <Stack className="col-md-5 mx-auto bg-light border p-4 rounded-5">
                     <h1>Create an Account</h1><br />
