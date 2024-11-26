@@ -19,17 +19,13 @@ export const DEFAULT_NAVBAR_LOCATIONS: NavButtonProps[] = [
      */
 
     {
-        label: "Testing: Only when logged in",
-        uri: "/testing/loggedin",
+        label: "Transactions",
+        uri: "/transactions",
         hideWhenLoggedOut: true,
     },
     {
-        label: "Testing: Only when logged out",
-        uri: "/testing/loggedout",
-        hideWhenLoggedIn: true,
-    },
-    {
-        label: "Testing: Navbar button",
-        uri: "/testing/testpage",
+        label: "Savings",
+        uri: "/savings",
+        hideWhenLoggedOut: true,
     },
 ]
