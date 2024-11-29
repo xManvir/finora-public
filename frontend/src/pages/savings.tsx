@@ -1,62 +1,184 @@
 import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { ProgressBar, Button } from "react-bootstrap";
+import { ProgressBar, Button, Modal, Form } from "react-bootstrap";
 import { FinoraNavbar } from "../components/navbar";
 
+interface SavingsGoal {
+  id: number;
+  title: string;
+  description: string;
+  target: number;
+  current: number;
+}
+
 const SavingsGoals: React.FC = () => {
-  const [goalTitle, setGoalTitle] = useState<string>(""); // Title of the goal
-  const [savingsGoal, setSavingsGoal] = useState<string>(""); // Target savings amount
-  const [goalDescription, setGoalDescription] = useState<string>(""); // Description of the goal
-  const [goals, setGoals] = useState<
-    { title: string; description: string; target: number; current: number }[]
-  >([]); // Array of goals
+  const [goals, setGoals] = useState<SavingsGoal[]>([]);
+  const [goalTitle, setGoalTitle] = useState<string>("");
+  const [savingsGoal, setSavingsGoal] = useState<number>(0); // Changed to number
+  const [goalDescription, setGoalDescription] = useState<string>("");
+  const [userId, setUserId] = useState<string>("");
+  const [showEditModal, setShowEditModal] = useState<boolean>(false);
+  const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(null);
 
-  // Debugging the state whenever goals are updated
+  // State variables for editing a goal
+  const [editGoalTitle, setEditGoalTitle] = useState<string>("");
+  const [editSavingsGoal, setEditSavingsGoal] = useState<number>(0);
+  const [editGoalDescription, setEditGoalDescription] = useState<string>("");
+
+  // Fetch user ID when the component loads
   useEffect(() => {
-    console.log("Goals updated:", goals);
-  }, [goals]);
+    const fetchUserId = async () => {
+      try {
+        const response = await fetch("/api/login/id");
+        if (response.ok) {
+          const userId = await response.text();
+          console.log(userId);
+          setUserId(userId);
+        } else {
+          console.error("Failed to fetch user ID");
+        }
+      } catch (error) {
+        console.error("Error fetching user ID:", error);
+      }
+    };
+    fetchUserId();
+  }, []);
 
-  // Function to handle adding a new savings goal
-  const handleAddGoal = () => {
-    // Validation for title and savings amount
-    if (!goalTitle.trim()) {
-      console.error("Goal title is required");
-      return;
+  const fetchGoals = async () => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/savingsGoals/${userId}`);
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Fetched Goals:", data);
+  
+        // Ensure the fields match your backend response
+        const mappedGoals = data.map((goal: any) => ({
+          id: goal.id,
+          title: goal.title,
+          description: goal.description,
+          target: goal.amount || goal.target || 0, // Ensure the correct field is used
+          current: goal.progress || goal.current || 0, // Ensure the correct field is used
+        }));
+  
+        setGoals(mappedGoals);
+      } else {
+        console.error("Failed to fetch savings goals. Status:", response.status);
+      }
+    } catch (error) {
+      console.error("Error fetching savings goals:", error);
     }
-    if (!savingsGoal || isNaN(parseFloat(savingsGoal))) {
-      console.error("Valid savings amount is required");
-      return;
-    }
-
-    // Add the new goal to the list
-    setGoals([
-      ...goals,
-      {
-        title: goalTitle.trim(),
-        description: goalDescription.trim() || "No description provided",
-        target: parseFloat(savingsGoal),
-        current: 0,
-      },
-    ]);
-
-    // Log the added goal for debugging
-    console.log("Goal added:", {
-      title: goalTitle,
-      description: goalDescription,
-      target: parseFloat(savingsGoal),
-    });
-
-    // Clear the input fields
-    setGoalTitle("");
-    setSavingsGoal("");
-    setGoalDescription("");
   };
 
-  // Function to handle updating the current savings for a specific goal
-  const handleUpdateSavings = (index: number, newCurrent: number) => {
-    const updatedGoals = [...goals];
-    updatedGoals[index].current = newCurrent;
-    setGoals(updatedGoals);
+  // Fetch savings goals when userId is available
+  useEffect(() => {
+    if (!userId) return;
+
+    fetchGoals();
+  }, [userId]);
+
+  // Add a new savings goal
+  const handleAddGoal = async () => {
+    if (!goalTitle.trim() || savingsGoal <= 0) {
+      console.error("Invalid input");
+      return;
+    }
+  
+    const newGoal = {
+      userId: userId,
+      title: goalTitle.trim(),
+      description: goalDescription.trim() || "No description provided",
+      amount: savingsGoal,
+    };
+  
+    try {
+      const response = await fetch("/api/savingsGoals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newGoal),
+      });
+  
+      if (response.ok) {
+        // Fetch updated list of savings goals after successful POST
+        fetchGoals();
+  
+        // Reset form fields
+        setGoalTitle("");
+        setSavingsGoal(0);
+        setGoalDescription("");
+      } else {
+        console.error("Failed to add savings goal. Status:", response.status);
+      }
+    } catch (error) {
+      console.error("Error adding savings goal:", error);
+    }
+  };
+
+  // Open the Edit Modal
+  const openEditModal = (goal: SavingsGoal) => {
+    setEditingGoal(goal);
+    setEditGoalTitle(goal.title); // Set the title of the goal
+    setEditSavingsGoal(goal.target); // Set the target savings
+    setEditGoalDescription(goal.description); // Set the description
+    setShowEditModal(true);
+  };
+
+  const closeEditModal = () => {
+    setEditingGoal(null);
+    setGoalTitle("");
+    setSavingsGoal(0); // Reset to 0
+    setGoalDescription("");
+    setShowEditModal(false);
+  };
+
+  // Handle Edit Goal
+  const handleEditGoal = async () => {
+    if (!editingGoal) return;
+
+    const updatedGoal = {
+      ...editingGoal,
+      title: goalTitle.trim(),
+      description: goalDescription.trim(),
+      target: savingsGoal, // Already a number
+    };
+
+    try {
+      const response = await fetch(`/api/savingsGoals/${editingGoal.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedGoal),
+      });
+
+      if (response.ok) {
+        const updatedGoalFromServer = await response.json();
+        setGoals((prevGoals) =>
+          prevGoals.map((goal) =>
+            goal.id === updatedGoalFromServer.id ? updatedGoalFromServer : goal
+          )
+        );
+        closeEditModal();
+      } else {
+        console.error("Failed to edit savings goal");
+      }
+    } catch (error) {
+      console.error("Error editing savings goal:", error);
+    }
+  };
+
+  // Handle Delete Goal
+  const handleDeleteGoal = async (id: number) => {
+    try {
+      const response = await fetch(`/api/savingsGoals/${id}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        setGoals((prevGoals) => prevGoals.filter((goal) => goal.id !== id));
+      } else {
+        console.error("Failed to delete savings goal");
+      }
+    } catch (error) {
+      console.error("Error deleting savings goal:", error);
+    }
   };
 
   return (
@@ -67,107 +189,113 @@ const SavingsGoals: React.FC = () => {
           {/* Left Side: Add New Goals */}
           <div className="col-12 col-md-6 border-end px-4">
             <h3 className="text-primary mb-4">Add New Savings Goal</h3>
-            <div className="mb-4">
-              <label htmlFor="goalTitleInput" className="form-label">
-                Goal Title
-              </label>
-              <input
-                type="text"
-                className="form-control"
-                id="goalTitleInput"
-                placeholder="Enter goal title (e.g., Vacation Fund)"
-                value={goalTitle}
-                onChange={(e) => setGoalTitle(e.target.value)}
-              />
-            </div>
-            <div className="mb-4">
-              <label htmlFor="savingsGoalInput" className="form-label">
-                Target Savings Amount
-              </label>
-              <input
-                type="number"
-                className="form-control"
-                id="savingsGoalInput"
-                placeholder="Enter target amount"
-                value={savingsGoal}
-                onChange={(e) => setSavingsGoal(e.target.value)}
-              />
-            </div>
-            <div className="mb-4">
-              <label htmlFor="goalDescriptionInput" className="form-label">
-                Goal Description
-              </label>
-              <textarea
-                className="form-control"
-                id="goalDescriptionInput"
-                placeholder="Enter a description for the savings goal (e.g., Vacation, Emergency Fund)"
-                value={goalDescription}
-                onChange={(e) => setGoalDescription(e.target.value)}
-              ></textarea>
-            </div>
-            <Button className="btn btn-primary" onClick={handleAddGoal}>
-              Add Goal
-            </Button>
+            <Form>
+              <Form.Group>
+                <Form.Label>Goal Title</Form.Label>
+                <Form.Control
+                  type="text"
+                  placeholder="Enter goal title"
+                  value={goalTitle}
+                  onChange={(e) => setGoalTitle(e.target.value)}
+                />
+              </Form.Group>
+              <Form.Group>
+                <Form.Label>Target Amount</Form.Label>
+                <Form.Control
+                  type="number"
+                  placeholder="Enter target amount"
+                  value={savingsGoal || ""} // Ensure a string value is passed
+                  onChange={(e) => setSavingsGoal(Number(e.target.value))}
+                />
+              </Form.Group>
+              <Form.Group>
+                <Form.Label>Description</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  placeholder="Enter goal description"
+                  value={goalDescription}
+                  onChange={(e) => setGoalDescription(e.target.value)}
+                />
+              </Form.Group>
+              <Button className="btn btn-primary mt-3" onClick={handleAddGoal}>
+                Add Goal
+              </Button>
+            </Form>
           </div>
 
           {/* Right Side: Display Current Goals */}
-          <div
-            className="col-12 col-md-6 px-4 overflow-auto"
-            style={{ maxHeight: "100vh" }}
-          >
+          <div className="col-12 col-md-6 px-4 overflow-auto">
             <h3 className="text-primary mb-4">Current Savings Goals</h3>
-            {goals.length === 0 ? (
-              <p className="text-muted">
-                No goals added yet. Start by adding a new goal.
-              </p>
-            ) : (
-              goals.map((goal, index) => (
-                <div
-                  key={index}
-                  className="mb-4 p-4 bg-light rounded shadow-sm"
+            {goals.map((goal) => (
+              <div key={goal.id} className="bg-light p-3 mb-3 rounded">
+                <h5>{goal.title}</h5>
+                <p>{goal.description}</p>
+                <p>Target: ${goal.target}</p>
+                <p>Current: ${goal.current}</p>
+                <ProgressBar
+                  now={(goal.current / goal.target) * 100 || 0}
+                  label={`${((goal.current / goal.target) * 100 || 0).toFixed(
+                    1
+                  )}%`}
+                />
+                <button
+                  className="btn btn-sm btn-secondary me-2"
+                  onClick={() => openEditModal(goal)}
                 >
-                  <h5 className="text-dark">{goal.title}</h5>
-                  <p className="text-muted">
-                    <em>{goal.description}</em>
-                  </p>
-                  <p>
-                    <strong>Target:</strong> ${goal.target.toFixed(2)}
-                  </p>
-                  <p>
-                    <strong>Current Savings:</strong> ${goal.current.toFixed(2)}
-                  </p>
-                  <ProgressBar
-                    now={(goal.current / goal.target) * 100}
-                    label={`${((goal.current / goal.target) * 100).toFixed(
-                      1
-                    )}%`}
-                  />
-                  <div className="mt-3">
-                    <label
-                      htmlFor={`updateSavings-${index}`}
-                      className="form-label"
-                    >
-                      Update Current Savings
-                    </label>
-                    <input
-                      type="number"
-                      className="form-control"
-                      id={`updateSavings-${index}`}
-                      placeholder="Enter new savings amount"
-                      onChange={(e) =>
-                        handleUpdateSavings(
-                          index,
-                          parseFloat(e.target.value) || 0
-                        )
-                      }
-                    />
-                  </div>
-                </div>
-              ))
-            )}
+                  Edit
+                </button>
+                <Button
+                  variant="danger"
+                  className="mt-2"
+                  onClick={() => handleDeleteGoal(goal.id)}
+                >
+                  Delete
+                </Button>
+              </div>
+            ))}
           </div>
         </div>
       </div>
+      {/* Edit Modal */}
+      <Modal show={showEditModal} onHide={() => setShowEditModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Savings Goal</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form.Group>
+            <Form.Label>Goal Title</Form.Label>
+            <Form.Control
+              type="text"
+              value={editGoalTitle}
+              onChange={(e) => setEditGoalTitle(e.target.value)}
+            />
+          </Form.Group>
+          <Form.Group>
+            <Form.Label>Target Savings Amount</Form.Label>
+            <Form.Control
+              type="number"
+              value={editSavingsGoal}
+              onChange={(e) => setEditSavingsGoal(Number(e.target.value))}
+            />
+          </Form.Group>
+          <Form.Group>
+            <Form.Label>Description</Form.Label>
+            <Form.Control
+              as="textarea"
+              value={editGoalDescription}
+              onChange={(e) => setEditGoalDescription(e.target.value)}
+            />
+          </Form.Group>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowEditModal(false)}>
+            Cancel
+          </Button>
+          <Button variant="primary" onClick={handleEditGoal}>
+            Save Changes
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </>
   );
 };
