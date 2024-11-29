@@ -15,7 +15,7 @@ class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository) {
             return ResponseEntity.badRequest().body("Invalid data")
         }
 
-        val savingsGoal = SavingsGoal(
+        val savingsGoal = SavingsGoals(
             userId = request.userId,
             title = request.title,
             description = request.description,
@@ -28,7 +28,7 @@ class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository) {
 
     // Get all savings goals for a user
     @GetMapping("/{userId}")
-    fun getSavingsGoalsByUser(@PathVariable userId: String): ResponseEntity<List<SavingsGoal>> {
+    fun getSavingsGoalsByUser(@PathVariable userId: String): ResponseEntity<List<SavingsGoals>> {
         val goals = savingsGoalRepo.findByUserId(userId)
         return ResponseEntity.ok(goals)
     }
@@ -38,7 +38,7 @@ class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository) {
     fun updateSavingsGoal(
         @PathVariable id: Long,
         @RequestBody updatedGoal: SavingsGoalRequest
-    ): ResponseEntity<SavingsGoal> {
+    ): ResponseEntity<SavingsGoals> {
         val existingGoal = savingsGoalRepo.findById(id)
         if (existingGoal.isPresent) {
             val goal = existingGoal.get().apply {
