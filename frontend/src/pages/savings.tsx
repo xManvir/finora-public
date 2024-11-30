@@ -136,9 +136,9 @@ const SavingsGoals: React.FC = () => {
 
     const updatedGoal = {
       ...editingGoal,
-      title: goalTitle.trim(),
-      description: goalDescription.trim(),
-      target: savingsGoal, // Already a number
+      title: editGoalTitle.trim(),
+      description: editGoalDescription.trim(),
+      amount: editSavingsGoal, // Already a number
     };
 
     try {

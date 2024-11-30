@@ -1,22 +1,26 @@
 package com.github.eecs3311f24.project_finora.finora.SavingsGoals
 
+import com.github.eecs3311f24.project_finora.finora.auth.user.UserAuthDAO
 import org.springframework.web.bind.annotation.*
 import org.springframework.http.ResponseEntity
 
 @RestController
 @RequestMapping("/api/savingsGoals")
 @CrossOrigin(origins = ["http://localhost:3000"]) // Adjust origin as needed
-class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository) {
+class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository, val userAuthDAO: UserAuthDAO) {
 
     // Add a new savings goal
     @PostMapping
     fun addSavingsGoal(@RequestBody request: SavingsGoalRequest): ResponseEntity<String> {
-        if (request.userId.isEmpty() || request.amount <= 0) {
+        val userId = userAuthDAO.getCurrentUser()?.id ?: return ResponseEntity.ok("Not logged in");
+        if (
+//            request.userId.isEmpty() ||
+            request.amount <= 0) {
             return ResponseEntity.badRequest().body("Invalid data")
         }
 
         val savingsGoal = SavingsGoals(
-            userId = request.userId,
+            userId = userId,
             title = request.title,
             description = request.description,
             target = request.amount,
@@ -28,7 +32,7 @@ class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository) {
 
     // Get all savings goals for a user
     @GetMapping("/{userId}")
-    fun getSavingsGoalsByUser(@PathVariable userId: String): ResponseEntity<List<SavingsGoals>> {
+    fun getSavingsGoalsByUser(@PathVariable userId: Long): ResponseEntity<List<SavingsGoals>> {
         val goals = savingsGoalRepo.findByUserId(userId)
         return ResponseEntity.ok(goals)
     }
@@ -64,7 +68,7 @@ class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository) {
 }
 
 data class SavingsGoalRequest(
-    val userId: String,
+//    val userId: String,
     val title: String,
     val description: String,
     val amount: Double
