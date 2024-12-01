@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity
 @RequestMapping("/api/savingsGoals")
 @CrossOrigin(origins = ["http://localhost:3000"]) // Adjust origin as needed
 class SavingsGoalsController(val savingsGoalRepo: SavingsGoalsRepository, val userAuthDAO: UserAuthDAO) {
-
     // Add a new savings goal
     @PostMapping
     fun addSavingsGoal(@RequestBody request: SavingsGoalRequest): ResponseEntity<String> {

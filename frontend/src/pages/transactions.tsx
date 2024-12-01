@@ -50,7 +50,7 @@ const TransactionTracker: React.FC = () => {
       const fetchTransactions = async () => {
         try {
           const response = await fetch(
-            `http://localhost:8080/api/transactions/${userId}`
+            `http://localhost:8080/api/transactions/${userId}`,
           );
           const data = await response.json();
           setTransactions(data);
@@ -109,7 +109,7 @@ const TransactionTracker: React.FC = () => {
   //Handle deletion of a transaction
   const handleDeleteTransaction = async (transactionId: number) => {
     const confirmDelete = window.confirm(
-      "Are you sure you want to delete this transaction?"
+      "Are you sure you want to delete this transaction?",
     );
     if (!confirmDelete) return;
 
@@ -118,19 +118,19 @@ const TransactionTracker: React.FC = () => {
         `http://localhost:8080/api/transactions/${transactionId}`,
         {
           method: "DELETE",
-        }
+        },
       );
 
       if (response.ok) {
         setTransactions((prevTransactions) =>
           prevTransactions.filter(
-            (transaction) => transaction.transactionId !== transactionId
-          )
+            (transaction) => transaction.transactionId !== transactionId,
+          ),
         );
       } else {
         console.error(
           "Failed to delete the transaction. Server response:",
-          response
+          response,
         );
         alert("Failed to delete transaction.");
       }
@@ -168,19 +168,19 @@ const TransactionTracker: React.FC = () => {
             date: editDate,
             description: editDescription,
           }),
-        }
+        },
       );
 
       if (response.ok) {
         const updatedTransactions = await fetch(
-          `http://localhost:8080/api/transactions/${userId}`
+          `http://localhost:8080/api/transactions/${userId}`,
         ).then((res) => res.json());
         setTransactions(updatedTransactions);
         setIsModalOpen(false);
       } else {
         console.error(
           "Failed to save the transaction. Server response:",
-          response
+          response,
         );
         alert("Failed to save transaction.");
       }
@@ -214,7 +214,7 @@ const TransactionTracker: React.FC = () => {
 
       if (response.ok) {
         const updatedTransactions = await fetch(
-          `http://localhost:8080/api/transactions/${userId}`
+          `http://localhost:8080/api/transactions/${userId}`,
         ).then((res) => res.json());
         setTransactions(updatedTransactions);
         setNewAmount("");
@@ -223,7 +223,7 @@ const TransactionTracker: React.FC = () => {
       } else {
         console.error(
           "Failed to add the transaction. Server response:",
-          response
+          response,
         );
         alert("Failed to add transaction.");
       }
