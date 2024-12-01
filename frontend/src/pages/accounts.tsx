@@ -3,6 +3,7 @@ import { Accordion, Alert, Button, Card, Col, Container, Form, ListGroup, Modal,
 import { getRequest, sendJson } from "../util/HttpUtil"
 import { FinoraNavbar } from "../components/navbar"
 import { isBrowser } from "../util/BrowserUtil"
+import { FinoraPieChart, pieChartData } from "../components/pieChart"
 
 const ACCOUNT_API_URI = "/api/accounts"
 const GET_ALL_ACCOUNTS_URI = ACCOUNT_API_URI + "/getall"
@@ -126,14 +127,15 @@ const Page = () => {
         const [subAccShow, setSubAccShow] = useState(false)
         const [valShow, setValShow] = useState(false)
 
+        let totalValue : number = value + subAccounts.map((s) => s.value).reduce((prev, current, idx, arr) => prev + current, 0)
+
         function SubAccountInfo(sub: SubAccount): React.ReactNode {
             const [valShow, setValShow] = useState(false)
 
             return (
                 <ListGroup.Item>
-                    {sub.name + ": Value: " + formatAsCurrency(sub.value)}
-
-                    <Button variant="primary" onClick={() => setValShow(true)}>Set Value</Button>
+                    {sub.name + " | Value: " + formatAsCurrency(sub.value) + " "}
+                    <Button variant="primary" onClick={() => setValShow(true)} className="mx-2">Set Value</Button>
                     {NewAccountModal(valShow, () => setValShow(false), "Set account value", (str) => setValue(Number(str), sub.id), "New Account Value")}
 
                 </ListGroup.Item>
@@ -161,22 +163,47 @@ const Page = () => {
             else { console.error("Error when creating new sub account") }
         }
 
+        function createPieChart() : React.ReactNode {
+            let show = Boolean(totalValue)
+            if (!show) return (<></>)
+
+            let chartData : pieChartData[] = [{
+                category: name + " (parent account)",
+                amount: value
+            }];
+            chartData = chartData.concat(subAccounts.map((s) => {
+                return {
+                    category: s.name,
+                    amount: s.value
+                }
+            }))
+            return (
+                <div className="mx-auto px-auto">
+                    <FinoraPieChart data={chartData}></FinoraPieChart>
+                </div>
+            )
+        }
+
         return (
             <Card>
+                <Card.Header>
+                    {createPieChart()}
+                </Card.Header>
                 <Card.Body>
                     <Card.Title>
                         {name}
                     </Card.Title>
-                    <Card.Subtitle>Value: {formatAsCurrency(value)}    Total Value: {formatAsCurrency(value + subAccounts.map((s) => s.value).reduce((prev, current, idx, arr) => prev + current, 0))}</Card.Subtitle>
+                    <Card.Subtitle>Value: {formatAsCurrency(value)}  |  Total Value: {formatAsCurrency(totalValue)}</Card.Subtitle>
                 </Card.Body>
                 <ListGroup>
                     {subAccounts.map((s) => { return SubAccountInfo(s) })}
                 </ListGroup>
                 <Card.Footer>
-                    <Button variant="primary" onClick={() => setValShow(true)}>Set Value</Button>
+                    <Button variant="primary" onClick={() => setValShow(true)} className="mx-2">Set Value</Button>
                     {NewAccountModal(valShow, () => setValShow(false), "Set account value", (str) => setValue(Number(str)), "New Account Value")}
-                    <Button variant="success" onClick={() => setSubAccShow(true)}>Add Sub-account</Button>
+                    <Button variant="success" onClick={() => setSubAccShow(true)} className="mx-2">Add Sub-account</Button>
                     {NewAccountModal(subAccShow, () => setSubAccShow(false), "Add a sub-account to " + name, newSubAcc)}
+                    {/* <br /> */}
                 </Card.Footer>
             </Card>
         )
@@ -251,11 +278,13 @@ const Page = () => {
     return (
         <main>
             <FinoraNavbar></FinoraNavbar>
-            <div className="4m 3p border border-secondary rounded">
-                <NewAccountButton />
-                {createGrid(
-                    accounts.map((a) => AccountCard(a))
-                )}
+            <div className="m-4 p-3 border border-secondary rounded">
+                <Stack gap={3}>
+                    <NewAccountButton />
+                    {createGrid(
+                        accounts.map((a) => AccountCard(a))
+                    )}
+                </Stack>
             </div>
         </main>
     )

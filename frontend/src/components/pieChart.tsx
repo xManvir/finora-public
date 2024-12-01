@@ -1,5 +1,5 @@
 import React from "react";
-import { PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
+import { PieChart as PieChart, Pie, Cell, Tooltip, Legend } from "recharts";
 
 interface pieChartData {
   category: string;
@@ -47,7 +47,7 @@ const pieChart: React.FC<pieChartProps> = ({ data }) => {
           cy="50%"
           outerRadius={150}
           fill="#8884d8"
-          label
+          // label
         >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
@@ -60,4 +60,6 @@ const pieChart: React.FC<pieChartProps> = ({ data }) => {
   );
 };
 
-export default pieChart;
+export const FinoraPieChart = pieChart;
+export {pieChartData, pieChartProps};
+

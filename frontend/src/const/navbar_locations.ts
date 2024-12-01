@@ -14,10 +14,12 @@ export const REGISTER: NavButtonProps = {
  * Put buttons you want in the default navbar here.
  */
 export const DEFAULT_NAVBAR_LOCATIONS: NavButtonProps[] = [
-    /**
-     * Below are for testing. Can be replaced when we have more real pages to link to.
-     */
 
+    {
+        label: "Accounts",
+        uri: "/accounts",
+        hideWhenLoggedOut: true
+    },
     {
         label: "Transactions",
         uri: "/transactions",
