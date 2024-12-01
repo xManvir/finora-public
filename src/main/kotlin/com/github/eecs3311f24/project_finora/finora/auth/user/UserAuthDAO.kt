@@ -1,11 +1,14 @@
 package com.github.eecs3311f24.project_finora.finora.auth.user
 
+import com.github.eecs3311f24.project_finora.finora.UserInitializer
 import com.github.eecs3311f24.project_finora.finora.auth.AuthPackage
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Primary
 import org.springframework.data.repository.findByIdOrNull
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Component
+import org.springframework.web.server.ResponseStatusException
 
 /**
  * Data access object for user authentication.
@@ -41,8 +44,8 @@ internal enum class CreateUserStatus(val message: String) {
 @AuthPackage
 @Component
 @Primary
-private class UserAuthDAOImplementation @Autowired constructor(private val repository: UserRepository) :
-    PrivilegedUserAuthDAO {
+private class UserAuthDAOImplementation @Autowired constructor(private val repository: UserRepository,
+    @Autowired private val userInitializer: UserInitializer) : PrivilegedUserAuthDAO {
 
     override fun getCurrentUserName(): String? {
         return SecurityContextHolder.getContext().authentication?.name
@@ -59,6 +62,9 @@ private class UserAuthDAOImplementation @Autowired constructor(private val repos
     override fun createNewUser(newUser: UserEntity): CreateUserStatus {
         if (doesUserExist(newUser.username)) return CreateUserStatus.USERNAME_ALREADY_EXISTS
         repository.save(newUser)
+        val newId : Long = this.getUserEntityByUsername(newUser.username)?.id ?:
+            throw ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Error getting user id of newly created user")
+        userInitializer.initUser(newId)
         return CreateUserStatus.SUCCESS
     }
 
