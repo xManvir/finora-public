@@ -10,7 +10,7 @@ data class SavingsGoals(
     val id: Long = 0,
 
     @Column(nullable = false)
-    val userId: String,
+    val userId: Long,
 
     @Column(nullable = false)
     var title: String,
