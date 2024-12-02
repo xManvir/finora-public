@@ -1,7 +1,8 @@
 import React from "react";
-import { Container, Nav, Navbar, NavLinkProps, NavbarText } from "react-bootstrap";
+import { Container, Nav, Navbar, NavLinkProps, NavbarText, Button } from "react-bootstrap";
 import { getUsername } from "../util/AuthUtil";
 import { DEFAULT_NAVBAR_LOCATIONS, LOGIN, REGISTER } from "../const/navbar_locations";
+import { URI_LOGOUT } from "../const/Uri";
 
 
 const username = await getUsername();
@@ -55,7 +56,11 @@ function _FinoraNavbar(collection: NavButtonProps[] = []): React.FC<NavButtonPro
             buttons = buttons.filter((but) => !but.hideWhenLoggedOut)
         } else {
             // Logged in
-            loginComponents.push((<Navbar.Text>Welcome: {username}</Navbar.Text>));
+            loginComponents.push((<Navbar.Text className="mx-2">Welcome: {username}</Navbar.Text>));
+            // Signout button
+            loginComponents.push((
+                <Nav.Link href={URI_LOGOUT}> Logout </Nav.Link> 
+            ))
             buttons = buttons.filter((but) => !but.hideWhenLoggedIn)
         }
 
