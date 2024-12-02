@@ -32,7 +32,7 @@ const SavingsGoals: React.FC = () => {
         const response = await fetch("/api/login/id");
         if (response.ok) {
           const userId = await response.text();
-          console.log(userId);
+          // console.log(userId);
           setUserId(userId);
         } else {
           console.error("Failed to fetch user ID");
@@ -44,25 +44,59 @@ const SavingsGoals: React.FC = () => {
     fetchUserId();
   }, []);
 
+  useEffect(() => {
+    // Fetch data from the API and update the `current` property
+    const fetchCurrentValue = async () => {
+      try {
+        const response = await fetch("api/accounts/default");
+        console.log(response);
+        if (!response.ok) {
+          throw new Error("Failed to fetch");
+        }
+        const data = await response.json();
+
+        if (data.value !== undefined) {
+          setGoals((prevGoals) =>
+            prevGoals.map((goal) => ({
+              ...goal,
+              current: data.value,
+            })),
+          );
+        } else {
+          console.error("API response does not contain 'value'");
+        }
+      } catch (error) {
+        console.error("Error fetching current value:", error);
+      }
+    };
+
+    fetchCurrentValue();
+  }, []);
+
   const fetchGoals = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/savingsGoals/${userId}`);
+      const response = await fetch(
+        `http://localhost:8080/api/savingsGoals/${userId}`,
+      );
       if (response.ok) {
         const data = await response.json();
-        console.log("Fetched Goals:", data);
-  
+        // console.log("Fetched Goals:", data);
+
         // Ensure the fields match your backend response
         const mappedGoals = data.map((goal: any) => ({
           id: goal.id,
           title: goal.title,
           description: goal.description,
           target: goal.amount || goal.target || 0, // Ensure the correct field is used
-          current: goal.progress || goal.current || 0, // Ensure the correct field is used
+          current: goal.current, // Ensure the correct field is used
         }));
-  
+
         setGoals(mappedGoals);
       } else {
-        console.error("Failed to fetch savings goals. Status:", response.status);
+        console.error(
+          "Failed to fetch savings goals. Status:",
+          response.status,
+        );
       }
     } catch (error) {
       console.error("Error fetching savings goals:", error);
@@ -82,25 +116,25 @@ const SavingsGoals: React.FC = () => {
       console.error("Invalid input");
       return;
     }
-  
+
     const newGoal = {
       userId: userId,
       title: goalTitle.trim(),
       description: goalDescription.trim() || "No description provided",
       amount: savingsGoal,
     };
-  
+
     try {
       const response = await fetch("/api/savingsGoals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newGoal),
       });
-  
+
       if (response.ok) {
         // Fetch updated list of savings goals after successful POST
         fetchGoals();
-  
+
         // Reset form fields
         setGoalTitle("");
         setSavingsGoal(0);
@@ -152,8 +186,8 @@ const SavingsGoals: React.FC = () => {
         const updatedGoalFromServer = await response.json();
         setGoals((prevGoals) =>
           prevGoals.map((goal) =>
-            goal.id === updatedGoalFromServer.id ? updatedGoalFromServer : goal
-          )
+            goal.id === updatedGoalFromServer.id ? updatedGoalFromServer : goal,
+          ),
         );
         closeEditModal();
       } else {
@@ -235,7 +269,7 @@ const SavingsGoals: React.FC = () => {
                 <ProgressBar
                   now={(goal.current / goal.target) * 100 || 0}
                   label={`${((goal.current / goal.target) * 100 || 0).toFixed(
-                    1
+                    1,
                   )}%`}
                 />
                 <button
