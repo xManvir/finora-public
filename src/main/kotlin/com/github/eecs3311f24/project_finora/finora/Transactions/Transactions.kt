@@ -12,5 +12,6 @@ class Transactions (
     var category: String,
     var date: String,
     var description: String?= null,
+    var account: Long? = null
 ){
 }

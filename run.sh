@@ -2,7 +2,7 @@
 
 set -e
 cd frontend/
-gatsby clean
+# gatsby clean
 npm run build
 cd ..
 docker compose -f postgres-compose.yaml up &

@@ -8,4 +8,5 @@ import org.springframework.stereotype.Repository
 @Repository
 interface TransactionsRepository : JpaRepository<Transactions, Long> {
     fun findByUserId(userId: String, sort: Sort): List<Transactions>
+    fun findByAccount(account: Long, sort: Sort): List<Transactions>
 }
