@@ -11,18 +11,23 @@ import org.springframework.web.server.ResponseStatusException
 @CrossOrigin(origins = ["http://localhost:3000"])
 class TransactionsController(val transactionRepo: TransactionsRepository) {
     @PostMapping
-    fun addTransction(@RequestBody request: TransactionRequest): ResponseEntity<String> {
-        if (request.userId.isEmpty() || request.amount <= 0 || request.category.isEmpty() || request.date.isEmpty()) {
+    fun addTransaction(@RequestBody request: TransactionRequest): ResponseEntity<String> {
+        if (request.userId.isEmpty() ||
+                        request.amount <= 0 ||
+                        request.category.isEmpty() ||
+                        request.date.isEmpty()
+        ) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid data")
         }
 
-        val transaction = Transactions(
-            userId = request.userId,
-            amount = request.amount,
-            category = request.category,
-            date = request.date,
-            description = request.description
-        )
+        val transaction =
+                Transactions(
+                        userId = request.userId,
+                        amount = request.amount,
+                        category = request.category,
+                        date = request.date,
+                        description = request.description
+                )
 
         transactionRepo.save(transaction)
         return ResponseEntity.ok("Transactions recorded")
@@ -30,21 +35,26 @@ class TransactionsController(val transactionRepo: TransactionsRepository) {
 
     @GetMapping("/{userId}")
     fun getTransactionsByUser(@PathVariable userId: String): ResponseEntity<List<Transactions>> {
-        val transactions = transactionRepo.findByUserId(userId, Sort.by(Sort.Direction.DESC, "date"))
+        val transactions =
+                transactionRepo.findByUserId(userId, Sort.by(Sort.Direction.DESC, "date"))
         return ResponseEntity.ok(transactions)
     }
 
     @PutMapping("/{transactionId}")
-    fun updateTransaction(@PathVariable transactionId: Long, @RequestBody request: TransactionRequest): ResponseEntity<String> {
+    fun updateTransaction(
+            @PathVariable transactionId: Long,
+            @RequestBody request: TransactionRequest
+    ): ResponseEntity<String> {
         val existingTransaction = transactionRepo.findById(transactionId)
 
         if (existingTransaction.isPresent) {
-            val transaction = existingTransaction.get().apply {
-                this.amount = request.amount
-                this.category = request.category
-                this.date = request.date
-                this.description = request.description
-            }
+            val transaction =
+                    existingTransaction.get().apply {
+                        this.amount = request.amount
+                        this.category = request.category
+                        this.date = request.date
+                        this.description = request.description
+                    }
 
             transactionRepo.save(transaction)
             return ResponseEntity.ok("Transaction updated successfully")
@@ -65,9 +75,9 @@ class TransactionsController(val transactionRepo: TransactionsRepository) {
 }
 
 data class TransactionRequest(
-    val userId: String,
-    val amount: Double,
-    val category: String,
-    val date: String,
-    val description: String? = null
+        val userId: String,
+        val amount: Double,
+        val category: String,
+        val date: String,
+        val description: String? = null
 )
